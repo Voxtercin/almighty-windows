@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colmena · Mi cuenta</title>
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<div class="deco" aria-hidden="true"><span></span><span></span></div>
+<div id="app">
+  <header>
+    <strong>Colmena</strong>
+    <nav><a href="/">Mi cuenta</a> <a href="/">Reservas</a> <a href="/" id="salir">Cerrar sesión</a></nav>
+  </header>
+  <main>
+    <section class="tarjeta">
+      <div class="cabeza">
+        <h1 id="nombre"></h1>
+        <button id="editar" type="button">Editar perfil</button>
+      </div>
+      <dl>
+        <dt>Correo</dt><dd id="correo"></dd>
+        <dt>Celular</dt><dd id="telefono"></dd>
+        <dt>Sede</dt><dd id="ciudad"></dd>
+        <dt>Plan</dt><dd id="plan"></dd>
+        <dt>Miembro desde</dt><dd id="desde"></dd>
+      </dl>
+      <p id="guardado" role="status"></p>
+    </section>
+    <section class="tarjeta">
+      <h2>Próximas reservas</h2>
+      <ul>
+        <li>Sala Panal · martes 9:00–11:00</li>
+        <li>Cabina de llamadas 2 · jueves 15:00–15:30</li>
+      </ul>
+    </section>
+  </main>
+
+  <div class="modal" id="modal-perfil" role="dialog" aria-modal="true" aria-labelledby="titulo-modal" hidden>
+    <form id="form-perfil">
+      <h2 id="titulo-modal">Editar perfil</h2>
+      <label>Nombre <input name="nombre" autocomplete="name"></label>
+      <label>Celular <input name="telefono" inputmode="numeric"></label>
+      <label>Sede <select name="ciudad"></select></label>
+      <p class="error" id="error-perfil"></p>
+      <div class="acciones">
+        <button type="button" class="secundario" id="cancelar">Cancelar</button>
+        <button type="submit">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script src="/modal.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

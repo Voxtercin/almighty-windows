@@ -1,0 +1,8 @@
+body { font-family: system-ui, sans-serif; margin: 0; background: #faf7f2; color: #222; }
+header { display: flex; justify-content: space-between; padding: 12px 24px; background: #3b2a5c; color: #fff; }
+main { max-width: 640px; margin: 24px auto; }
+.pedido { background: #fff; border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+label { display: block; margin: 8px 0; }
+input, select { display: block; width: 100%; padding: 6px; box-sizing: border-box; }
+.error, .aviso { color: #a3261b; }
+.aviso.ok { color: #1b6e2a; }

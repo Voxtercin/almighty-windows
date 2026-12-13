@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{CSRF}}">
+<title>Café Altamira · Reportes de ventas</title>
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<header><strong>Café Altamira</strong> · Reportes</header>
+<main>
+  <h1>Ventas del primer trimestre 2027</h1>
+  <div class="barra">
+    <label>Región <select id="region"><option value="todas">Todas las regiones</option>{{REGIONES}}</select></label>
+    <span id="resumen" aria-live="polite"></span>
+    <button type="button" id="exportar" disabled>Exportar CSV</button>
+  </div>
+  <p id="aviso" role="status"></p>
+  <table>
+    <thead><tr><th>Fecha</th><th>Factura</th><th>Cliente</th><th>Ciudad</th><th>Producto</th><th>Unidades</th><th>Precio unitario</th><th>Descuento</th><th>Total neto</th></tr></thead>
+    <tbody id="filas"></tbody>
+  </table>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+body { font-family: system-ui, sans-serif; margin: 0; background: #f5f5fa; color: #20222e; }
+header { background: #4b2bb3; color: #fff; padding: .8rem 1.2rem; }
+main { max-width: 640px; margin: 1.5rem auto; padding: 0 1rem; }
+fieldset { background: #fff; border: 1px solid #dcdcea; border-radius: 8px; margin: 0 0 1rem; padding: 1rem; position: relative; }
+legend { font-weight: 600; padding: 0 .3rem; }
+label { display: block; margin: .6rem 0; }
+input, select { display: block; width: 100%; padding: .5rem; box-sizing: border-box; margin-top: .2rem; }
+#fecha-texto { cursor: pointer; background: #fff; }
+#calendario { position: absolute; z-index: 5; background: #fff; border: 1px solid #bbb; border-radius: 8px; padding: .6rem; width: 280px; box-shadow: 0 6px 20px #0002; }
+#calendario .cab { display: flex; justify-content: space-between; align-items: center; margin-bottom: .4rem; }
+#calendario .titulo { font-weight: 600; }
+#calendario .rejilla { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
+#calendario .rejilla span { font-size: .8rem; color: #888; }
+#calendario button { border: 0; background: #eef; border-radius: 4px; padding: .35rem 0; cursor: pointer; }
+#calendario button:disabled { background: none; color: #bbb; cursor: default; }
+#calendario button.elegido { background: #4b2bb3; color: #fff; }
+.horas { display: flex; flex-wrap: wrap; gap: .4rem; }
+.hora { border: 1px solid #4b2bb3; background: #fff; color: #4b2bb3; padding: .3rem .6rem; border-radius: 4px; cursor: pointer; }
+.hora:disabled { border-color: #ccc; color: #bbb; text-decoration: line-through; cursor: default; }
+.hora.elegida { background: #4b2bb3; color: #fff; }
+button[type=submit] { background: #4b2bb3; color: #fff; border: 0; padding: .7rem 1.4rem; border-radius: 4px; font-size: 1rem; }
+.nota { color: #777; }
+.error { color: #b00020; }
+.ok { background: #e7f6ec; padding: 1rem; border-radius: 8px; }

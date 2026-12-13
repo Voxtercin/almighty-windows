@@ -1,0 +1,14 @@
+body { font-family: system-ui, sans-serif; margin: 0; background: #faf7f2; color: #222; }
+header { background: #c0392b; color: #fff; padding: .8rem 1.2rem; display: flex; }
+header .carrito { margin-left: auto; }
+main { max-width: 1000px; margin: 1rem auto; padding: 0 1rem; }
+#productos { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+.producto { background: #fff; border-radius: 8px; padding: 1rem; position: relative; min-height: 280px; }
+.producto .num { position: absolute; top: .5rem; right: .7rem; color: #999; font-size: .85rem; }
+.producto .foto { height: 110px; background: linear-gradient(135deg, #eee, #ddd); border-radius: 6px; }
+.producto h3 { font-size: 1rem; margin: .6rem 0 .3rem; }
+.producto .ref { color: #777; font-size: .85rem; margin: 0; }
+.producto .precio del { color: #999; font-size: .85rem; }
+.producto .precio strong { color: #c0392b; font-size: 1.15rem; }
+.producto button { background: #222; color: #fff; border: 0; padding: .4rem .8rem; border-radius: 4px; }
+#centinela { min-height: 3rem; text-align: center; color: #777; padding: 1rem; }

@@ -1,0 +1,17 @@
+body { font-family: system-ui, sans-serif; margin: 0; background: #f3f5f4; color: #1f2a24; }
+header { background: #1e5b3c; color: #fff; padding: 12px 24px; }
+main { max-width: 1040px; margin: 24px auto; background: #fff; padding: 24px; border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 0.95em; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e2e6e4; }
+td.codigo { font-family: ui-monospace, monospace; }
+.estado { padding: 2px 8px; border-radius: 10px; font-size: 0.85em; }
+.estado.activa { background: #dcefe3; } .estado.mora { background: #fbe9c8; } .estado.cancelada { background: #eee; color: #777; }
+.paginas { margin-top: 12px; display: flex; gap: 8px; }
+.paginas span { font-weight: bold; }
+.buscar { display: flex; gap: 8px; align-items: end; }
+dialog { border: none; border-radius: 8px; padding: 24px; width: 420px; }
+dialog label { display: block; margin: 12px 0; }
+dialog select, dialog input { display: block; width: 100%; padding: 6px; margin-top: 4px; box-sizing: border-box; }
+.acciones { display: flex; gap: 8px; justify-content: flex-end; }
+.peligro { background: #b3261e; color: #fff; border: none; padding: 6px 12px; border-radius: 4px; }
+.error { color: #b3261e; }

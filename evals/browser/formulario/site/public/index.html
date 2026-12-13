@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Andina Retail · Portal de proveedores</title>
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<header><strong>Andina Retail</strong> · Portal de proveedores</header>
+<main>
+  <section id="inicio">
+    <h1>Inscripción de proveedores</h1>
+    <p>Completa los cuatro pasos. Ten a mano el NIT, los datos de contacto y la cuenta bancaria.</p>
+    <button id="empezar">Iniciar inscripción</button>
+  </section>
+
+  <form id="paso-empresa" class="paso" hidden novalidate>
+    <h2>Paso 1 de 4 · Empresa</h2>
+    <label>Razón social <input name="razon_social" autocomplete="organization"></label>
+    <label>NIT (con dígito de verificación) <input name="nit" placeholder="900123456-7"></label>
+    <label>Tipo de empresa <select name="tipo"><option value="">Elige…</option></select></label>
+    <label>Fecha de constitución <input name="constitucion" type="date" min="1950-01-01"></label>
+    <div class="acciones"><button type="submit">Siguiente</button></div>
+  </form>
+
+  <form id="paso-contacto" class="paso" hidden novalidate>
+    <h2>Paso 2 de 4 · Contacto</h2>
+    <label>Persona de contacto <input name="nombre" autocomplete="name"></label>
+    <label>Correo corporativo <input name="correo" type="email"></label>
+    <label>Celular <input name="celular" inputmode="numeric" placeholder="3001234567"></label>
+    <label>Departamento <select name="departamento"><option value="">Elige…</option></select></label>
+    <label>Ciudad <select name="ciudad" disabled><option value="">Elige primero el departamento</option></select></label>
+    <div class="acciones"><button type="button" class="atras">Atrás</button><button type="submit">Siguiente</button></div>
+  </form>
+
+  <form id="paso-banco" class="paso" hidden novalidate>
+    <h2>Paso 3 de 4 · Datos bancarios</h2>
+    <label>Banco <select name="banco"><option value="">Elige…</option></select></label>
+    <fieldset><legend>Tipo de cuenta</legend>
+      <label class="op"><input type="radio" name="tipo_cuenta" value="ahorros"> Ahorros</label>
+      <label class="op"><input type="radio" name="tipo_cuenta" value="corriente"> Corriente</label>
+    </fieldset>
+    <label>Número de cuenta <input name="cuenta" inputmode="numeric"></label>
+    <label>Confirma el número de cuenta <input name="cuenta_confirmacion" inputmode="numeric" autocomplete="off"></label>
+    <label class="op"><input type="checkbox" name="acepta"> Acepto el tratamiento de datos personales</label>
+    <div class="acciones"><button type="button" class="atras">Atrás</button><button type="submit">Siguiente</button></div>
+  </form>
+
+  <section id="paso-revision" class="paso" hidden>
+    <h2>Paso 4 de 4 · Revisión</h2>
+    <dl id="resumen"></dl>
+    <div class="acciones"><button type="button" class="atras">Atrás</button><button id="enviar">Enviar inscripción</button></div>
+  </section>
+
+  <section id="final" hidden>
+    <h2>Inscripción enviada</h2>
+    <p>Tu número de radicado es <strong id="radicado"></strong>. Guárdalo para hacer seguimiento.</p>
+  </section>
+  <p id="aviso" role="alert"></p>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

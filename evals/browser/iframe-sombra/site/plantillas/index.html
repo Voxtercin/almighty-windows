@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{CSRF}}">
+<meta name="widget-origin" content="{{WIDGET}}">
+<title>Envíos Rápidos del Sur · Rastreo</title>
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<header><strong>Envíos Rápidos del Sur</strong> · Rastrea tu pedido</header>
+<main>
+  <form id="buscar">
+    <label>Número de pedido <input name="pedido" inputmode="numeric" placeholder="Ej. 4321" autocomplete="off"></label>
+    <button>Rastrear</button>
+  </form>
+  <div id="resultado" aria-live="polite"></div>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

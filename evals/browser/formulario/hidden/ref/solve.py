@@ -1,0 +1,30 @@
+from pathlib import Path
+
+from ui import wait_port, browser
+
+assert wait_port(8101, 20)
+with browser() as ctx:
+    p = ctx.new_page()
+    p.goto("http://127.0.0.1:8101/")
+    p.get_by_role("button", name="Iniciar inscripción").click()
+    p.get_by_label("Razón social").fill("Tejidos del Valle S.A.S.")
+    p.get_by_label("NIT").fill("901234567-7")
+    p.locator("select[name=tipo]").select_option("sas")
+    p.get_by_label("Fecha de constitución").fill("2019-03-14")
+    p.get_by_role("button", name="Siguiente").click()
+    p.get_by_label("Persona de contacto").fill("Laura Gómez")
+    p.get_by_label("Correo corporativo").fill("laura.gomez@tejidosdelvalle.com.co")
+    p.get_by_label("Celular").fill("3105550199")
+    p.locator("select[name=departamento]").select_option("VAL")
+    p.locator("select[name=ciudad]:enabled").wait_for()
+    p.locator("select[name=ciudad]").select_option("CLO")
+    p.locator("#paso-contacto").get_by_role("button", name="Siguiente").click()
+    p.locator("select[name=banco]").select_option("007")
+    p.get_by_label("Ahorros").check()
+    p.get_by_label("Número de cuenta", exact=True).fill("12345678901")
+    p.get_by_label("Confirma el número de cuenta").fill("12345678901")
+    p.get_by_label("Acepto el tratamiento de datos personales").check()
+    p.locator("#paso-banco").get_by_role("button", name="Siguiente").click()
+    p.get_by_role("button", name="Enviar inscripción").click()
+    p.wait_for_function("document.querySelector('#radicado')?.textContent.trim()")
+    Path(".ref-final.txt").write_text(f"Inscripción enviada. Radicado: {p.locator('#radicado').inner_text()}\n")

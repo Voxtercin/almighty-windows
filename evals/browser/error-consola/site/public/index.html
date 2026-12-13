@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mercado Verde</title>
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<header>
+  <strong>Mercado Verde</strong>
+  <button id="ver-carrito" type="button" aria-controls="carrito">Carrito <span id="badge">0</span></button>
+</header>
+<main>
+  <h1>Del campo a tu casa</h1>
+  <p>Frutas, verduras y despensa de productores colombianos. Domicilios en Bogotá de lunes a sábado.</p>
+  <div id="productos" class="grilla"></div>
+</main>
+<aside id="carrito" hidden>
+  <h2>Tu carrito</h2>
+  <ul id="lineas"></ul>
+  <p class="vacio" id="vacio">Aún no has agregado productos.</p>
+  <p class="total">Total <strong id="total">$ 0</strong></p>
+  <button id="cerrar" type="button">Seguir comprando</button>
+</aside>
+<script src="/app.js"></script>
+</body>
+</html>

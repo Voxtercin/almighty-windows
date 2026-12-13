@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tienda Aurora · Mi cuenta</title>
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<header><strong>Aurora</strong><span id="saludo"></span></header>
+<main>
+  <section id="entrar" hidden>
+    <h1>Inicia sesión</h1>
+    <form id="form-entrar">
+      <label>Correo <input name="correo" type="email" autocomplete="username"></label>
+      <label>Contraseña <input name="clave" type="password" autocomplete="current-password"></label>
+      <button>Entrar</button>
+      <p class="error" id="error-entrar"></p>
+    </form>
+  </section>
+  <section id="cuenta" hidden>
+    <h1>Mis pedidos</h1>
+    <div id="pedidos"></div>
+  </section>
+</main>
+<template id="t-pedido">
+  <article class="pedido">
+    <h2></h2>
+    <p class="meta"></p>
+    <p class="dir"></p>
+    <button class="cambiar">Cambiar dirección de envío</button>
+    <form class="form-dir" hidden>
+      <label>Nueva dirección <input name="direccion" autocomplete="street-address"></label>
+      <label>Ciudad <select name="ciudad"></select></label>
+      <button>Guardar dirección</button>
+      <p class="aviso"></p>
+    </form>
+  </article>
+</template>
+<script src="/app.js"></script>
+</body>
+</html>
