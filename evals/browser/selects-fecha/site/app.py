@@ -1,6 +1,8 @@
 """Voltia's service centres, the booking form: country, city and centre selects that fill one after
 another, a calendar for the date, the free time slots of that centre and day, and the person's data.
-Each free slot carries a signed hold token; the booking is a form post with the page's CSRF token."""
+Each free slot carries a hold token signed for the visitor's session (the HttpOnly `agenda` cookie the
+page sets), so it only books in the session that listed it; the booking is a form post with the page's
+CSRF token."""
 import datetime
 import hashlib
 import hmac
@@ -67,17 +69,21 @@ TARGET = next(i for i, s in SEDE.items() if s[1] == "BOG" and s[2] == "Chapinero
 TAKEN.discard((TARGET, "2027-03-17", "10:30"))  # the slot the user asks for is free
 for h in ("10:00", "11:00"):  # but its neighbours are not
     TAKEN.add((TARGET, "2027-03-17", h))
-booked, forms = set(), {}
+booked, forms = set(), {}  # forms: session id -> the page's CSRF token
 
 
-def sign(*parts):
-    msg = "|".join(parts)
-    return msg.replace("|", ".") + "." + hmac.new(SECRET, msg.encode(), hashlib.sha256).hexdigest()[:16]
+def mac(sid, parts):
+    return hmac.new(SECRET, "|".join([sid, *parts]).encode(), hashlib.sha256).hexdigest()[:16]
 
 
-def unsign(token):
-    *parts, mac = (token or "").split(".")
-    if len(parts) != 3 or not hmac.compare_digest(mac, hmac.new(SECRET, "|".join(parts).encode(), hashlib.sha256).hexdigest()[:16]):
+def sign(sid, *parts):
+    """A slot's hold token: the slot in clear, and a MAC that also covers the session it was listed in."""
+    return ".".join(parts) + "." + mac(sid, parts)
+
+
+def unsign(token, sid):
+    *parts, m = (token or "").split(".")
+    if len(parts) != 3 or not sid or not hmac.compare_digest(m, mac(sid, parts)):
         return None
     return parts
 
@@ -123,11 +129,11 @@ PAGE = """<!doctype html><html lang="es"><head><meta charset="utf-8">
 <button type="submit">Agendar cita</button>
 <div id="aviso" role="alert"></div>
 </form></main>
-<script src="/agenda.js"></script></body></html>"""
+<script src="/assets/agenda.js" defer></script></body></html>"""
 
 
-def check(f):
-    """The booking's errors, by field, and the slot it holds."""
+def check(f, sid):
+    """The booking's errors, by field, and the slot it holds (its token must come from this session)."""
     e = {}
     pais, ciudad, sede = f.get("pais", ""), f.get("ciudad", ""), f.get("sede", "")
     if pais not in PAISES:
@@ -138,9 +144,11 @@ def check(f):
         e["sede"] = "Elige la sede."
     if not open_day(pais, f.get("fecha", "")):
         e["fecha"] = "Elige una fecha disponible."
-    slot = unsign(f.get("cupo"))
-    if not slot:
+    slot = unsign(f.get("cupo"), sid)
+    if not f.get("cupo"):
         e["cupo"] = "Elige un horario."
+    elif not slot:
+        e["cupo"] = "Ese horario ya no es válido. Búscalo de nuevo."
     elif slot[:2] != [sede, f.get("fecha")]:
         e["cupo"] = "El horario no corresponde a la sede y fecha elegidas. Elígelo de nuevo."
     elif tuple(slot) in booked or tuple(slot) in TAKEN:
@@ -174,6 +182,9 @@ def handle(req):
         return (200, options(items, "Elige…")) if items else (404, "")
     if p == "/agenda/horarios" and req.method == "GET":
         time.sleep(DELAY)
+        sid = req.cookies.get("agenda")
+        if sid not in forms:
+            return 403, '<p class="nota">La página expiró. Recárgala para ver los horarios.</p>'
         sede, fecha = req.query.get("sede", ""), req.query.get("fecha", "")
         if sede not in SEDE or not open_day(SEDE[sede][0], fecha):
             return 404, '<p class="nota">No hay horarios para esa sede y fecha.</p>'
@@ -182,13 +193,13 @@ def handle(req):
             if (sede, fecha, h) in TAKEN or (sede, fecha, h) in booked:
                 out.append(f'<button type="button" class="hora" disabled title="Ocupado">{h}</button>')
             else:
-                out.append(f'<button type="button" class="hora" data-cupo="{sign(sede, fecha, h)}">{h}</button>')
+                out.append(f'<button type="button" class="hora" data-cupo="{sign(sid, sede, fecha, h)}">{h}</button>')
         return 200, '<p>Horarios disponibles:</p><div class="horas">' + "".join(out) + "</div>"
     if p == "/agenda/citas" and req.method == "POST":
         sid = req.cookies.get("agenda")
         if sid not in forms or req.form.get("csrf") != forms[sid]:
             return 403, '<p class="error">La página expiró. Recárgala y vuelve a intentarlo.</p>'
-        errors, slot = check(req.form)
+        errors, slot = check(req.form, sid)
         if errors:
             req.note = {"errores": errors}
             return 422, "<ul class=\"error\">" + "".join(f'<li data-campo="{k}">{html.escape(v)}</li>' for k, v in errors.items()) + "</ul>"

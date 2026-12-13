@@ -1,4 +1,4 @@
-// Minimal modal helper: a shared backdrop on <body>, Escape to close.
+// Minimal modal helper: a backdrop, Escape to close.
 const Modal = {
   fondo: null,
   abierto: null,

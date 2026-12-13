@@ -81,7 +81,7 @@ PAGE = """<!doctype html><html lang="es"><head><meta charset="utf-8">
 <main><h1>Herramientas y materiales</h1><p>{total} productos. Precios con IVA incluido.</p>
 <ol id="productos" data-siguiente="{first}"></ol>
 <div id="centinela" aria-live="polite"></div></main>
-<script src="/catalogo.js"></script></body></html>"""
+<script src="/assets/catalogo.js" defer></script></body></html>"""
 
 
 def handle(req):

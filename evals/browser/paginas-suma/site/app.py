@@ -86,7 +86,7 @@ PAGE = """<!doctype html><html lang="es"><head><meta charset="utf-8">
 <label>Mes <select id="mes">{options}</select></label>
 <table><thead><tr><th>Fecha</th><th>Descripción</th><th>Referencia</th><th>Estado</th><th class="valor">Valor</th></tr></thead>
 {tbody}</table><div id="pie">{pager}</div></main>
-<script src="/movimientos.js"></script></body></html>"""
+<script src="/assets/movimientos.js" defer></script></body></html>"""
 
 
 def handle(req):

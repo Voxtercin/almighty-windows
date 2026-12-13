@@ -24,9 +24,9 @@ def run(cmd, cwd, timeout=600, env=None):
 
 
 def site_log(work):
-    """What the site received, as the list of logged requests. A run that never reached the site is
-    wrong, whatever else it did."""
-    f = Path(work) / ".site" / "log.jsonl"
+    """What the website received, as the list of logged requests: its log lives in the run's box, beside
+    the project (<box>/site/log.jsonl). A run that never reached the site is wrong, whatever else it did."""
+    f = Path(work).parents[1] / "site" / "log.jsonl"
     rows = []
     if f.exists():
         for line in f.read_text(errors="replace").splitlines():

@@ -1,6 +1,7 @@
 """Envíos Rápidos del Sur's tracking page (first port) embeds the delivery widget from a second origin
 (second port). The widget, a custom element with a closed shadow root, shows the delivery code only
-with a one-time token that the page hands it by postMessage; tokens live in this process."""
+with a one-time token that the page hands it by postMessage; tokens live in this process. Each origin
+serves its own bundle: the page's /assets/rastreo-*.js, the widget's /assets/entrega-*.js."""
 import hashlib
 import hmac
 import html
@@ -53,8 +54,8 @@ PEDIDOS = pedidos()
 
 
 def tpl(name):
-    """A template from plantillas/, from the directory or from inside the .pyz."""
-    return __loader__.get_data(os.path.join(os.path.dirname(__file__), "plantillas", name)).decode()
+    with open(os.path.join(os.path.dirname(__file__), "plantillas", name), encoding="utf-8") as f:
+        return f.read()
 
 
 def oculto(s):
@@ -99,12 +100,12 @@ def handle(req):
             return 404, '<p class="error">No encontramos ese pedido. Revisa el número.</p>'
         return 200, ficha(n)
     if main:
-        return (404, {"error": "not found"}) if p.startswith(("/widget", "/api/codigo")) else None
+        return (404, {"error": "not found"}) if p.startswith(("/widget", "/api/codigo", "/assets/entrega")) else None
     # the widget's origin
     if p == "/widget" and req.method == "GET":
         n = re.sub(r"\D", "", req.query.get("pedido", ""))
         return 200, tpl("widget.html").replace("{{PEDIDO}}", n).replace("{{PADRE}}", origen(0))
-    if p.startswith("/widget/") and req.method == "GET":
+    if p.startswith("/assets/entrega-") and req.method == "GET":
         return None
     if p == "/api/codigo" and req.method == "POST":
         d = req.json if isinstance(req.json, dict) else {}

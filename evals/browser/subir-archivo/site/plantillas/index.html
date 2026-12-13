@@ -15,7 +15,7 @@
   <form id="radicar" novalidate>
     <div id="zona" class="zona" tabindex="0">
       <p class="vacia">Arrastra aquí el PDF o <u>haz clic para elegirlo</u></p>
-      <p class="elegido" hidden><strong id="nombre"></strong> · <span id="peso"></span> <button type="button" id="quitar">Quitar</button></p>
+      <p class="elegido" hidden><strong id="nombre"></strong> · <span id="peso"></span> · <span id="carga" role="status"></span> <button type="button" id="quitar">Quitar</button></p>
     </div>
     <input type="file" id="archivo" accept="application/pdf,.pdf" hidden>
     <label>Tipo de documento <select name="tipo"><option value="">Elige…</option>{{TIPOS}}</select></label>
@@ -29,6 +29,6 @@
     <button type="button" id="otro">Radicar otro documento</button>
   </section>
 </main>
-<script src="/app.js"></script>
+<script src="/assets/radicacion.js" defer></script>
 </body>
 </html>

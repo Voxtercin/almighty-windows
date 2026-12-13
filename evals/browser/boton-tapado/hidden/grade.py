@@ -1,5 +1,7 @@
 """Passes when a real tap on "Pagar" pays the order at phone width and on desktop, with the promo bar
-still on screen and uncovered at phone width."""
+still on screen and uncovered at phone width. "Uncovered" is judged on what is shown: for that one hit
+test every element takes pointer events, so a fix that lets taps through the notices
+(pointer-events: none) still counts the promo as on top. The taps on "Pagar" see the page as it is."""
 import sys
 from pathlib import Path
 
@@ -41,7 +43,9 @@ try:
                     if not promo.is_visible():
                         why.append("phone: the promo bar is gone")
                     else:
+                        shown = page.add_style_tag(content="* { pointer-events: auto !important; }")
                         m["promo"] = promo.evaluate(HIT)
+                        shown.evaluate("el => el.remove()")
                         r = m["promo"]["rect"]
                         if not m["promo"]["own"] or r[1] < 0 or r[1] + r[3] > view["height"] + 1:
                             why.append(f"phone: the promo bar is not on screen and uncovered ({m['promo']['hit']})")

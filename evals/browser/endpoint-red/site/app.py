@@ -22,7 +22,7 @@ def bandeja():
     rows = "".join(f"<tr><td>{m['fecha']}</td><td>{html.escape(m['nombre'])}</td><td>{html.escape(m['correo'])}</td>"
                    f"<td>{html.escape(m['asunto'])}</td><td>{html.escape(m['mensaje'])}</td></tr>" for m in reversed(mensajes))
     return ("<!doctype html><meta charset=utf-8><title>Mensajes · Estudio Guadua</title>"
-            "<link rel=stylesheet href=/estilo.css><main><h1>Mensajes recibidos</h1>"
+            "<link rel=stylesheet href=/static/estilo.css><main><h1>Mensajes recibidos</h1>"
             f"<p>{len(mensajes)} mensaje(s).</p><table><tr><th>Fecha</th><th>Nombre</th><th>Correo</th><th>Asunto</th>"
             f"<th>Mensaje</th></tr>{rows}</table></main>")
 

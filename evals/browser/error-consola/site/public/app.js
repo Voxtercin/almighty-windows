@@ -3,21 +3,27 @@ const precio = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'CO
 let productos = [];
 const carrito = { lineas: [], total: 0 };
 
-// "12345" -> "12.345", for the cart's compact amounts.
-function miles(n) {
-  return n.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+Monto.config({ currency: 'COP' });
+
+function tarjeta(p) {
+  const card = document.createElement('article');
+  card.className = 'producto';
+  card.innerHTML = '<span class="origen"></span><h3></h3><span class="precio"></span><button type="button">Agregar</button>';
+  card.querySelector('.origen').textContent = p.origen;
+  card.querySelector('h3').textContent = p.nombre;
+  card.querySelector('.precio').textContent = precio.format(p.precio);
+  card.querySelector('button').addEventListener('click', () => agregar(p.id));
+  return card;
 }
 
 function pintarProductos() {
-  for (const p of productos) {
-    const card = document.createElement('article');
-    card.className = 'producto';
-    card.innerHTML = '<span class="origen"></span><h3></h3><span class="precio"></span><button type="button">Agregar</button>';
-    card.querySelector('.origen').textContent = p.origen;
-    card.querySelector('h3').textContent = p.nombre;
-    card.querySelector('.precio').textContent = precio.format(p.precio);
-    card.querySelector('button').addEventListener('click', () => agregar(p.id));
-    $('#productos').append(card);
+  const categorias = [...new Set(productos.map((p) => p.categoria))];
+  for (const c of categorias) {
+    const seccion = document.createElement('section');
+    seccion.innerHTML = '<h2></h2><div class="grilla"></div>';
+    seccion.querySelector('h2').textContent = c;
+    for (const p of productos.filter((x) => x.categoria === c)) seccion.querySelector('.grilla').append(tarjeta(p));
+    $('#productos').append(seccion);
   }
 }
 
@@ -36,12 +42,12 @@ function pintarCarrito() {
     const li = document.createElement('li');
     li.innerHTML = '<span></span><span></span><small></small>';
     li.children[0].textContent = l.nombre;
-    li.children[1].textContent = '$ ' + miles(l.precio * l.cantidad);
-    li.children[2].textContent = `${l.cantidad} × $ ${miles(l.precio)}`;
+    li.children[1].textContent = Monto.format(l.precio * l.cantidad);
+    li.children[2].textContent = `${l.cantidad} × ${Monto.format(l.precio)}`;
     $('#lineas').append(li);
   }
   $('#vacio').hidden = carrito.lineas.length > 0;
-  $('#total').textContent = '$ ' + miles(carrito.total);
+  $('#total').textContent = Monto.format(carrito.total);
   $('#badge').textContent = carrito.lineas.reduce((s, l) => s + l.cantidad, 0);
 }
 

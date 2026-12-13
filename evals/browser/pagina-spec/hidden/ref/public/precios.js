@@ -48,5 +48,5 @@ for (const b of document.querySelectorAll('.periodo button')) {
   });
 }
 
-fetch('/api/planes').then((r) => r.json()).then((d) => { planes = d; pintar(); })
+fetch('/api/planes').then((r) => r.json()).then((d) => { planes = d.map((p) => ({ ...p, mensual: Number(p.mensual) })); pintar(); })
   .catch(() => { $('#error').textContent = 'No pudimos cargar los planes.'; });

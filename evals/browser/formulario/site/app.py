@@ -1,5 +1,8 @@
-"""Andina Retail's supplier portal: a four-step sign-up, checked on the server as in the browser."""
+"""Andina Retail's supplier portal: a four-step sign-up, checked on the server as in the browser. The page
+opens a session (an HttpOnly cookie) and hands out an XSRF-TOKEN cookie that every write echoes in the
+X-XSRF-TOKEN header; the server keeps each sign-up's steps and takes them only in order."""
 import datetime
+import os
 import re
 import secrets
 
@@ -14,6 +17,7 @@ DEPARTAMENTOS = {
 BANCOS = {"007": "Bancolombia", "001": "Banco de Bogotá", "051": "Davivienda", "013": "BBVA Colombia", "002": "Banco Popular"}
 FREE = ("gmail.", "hotmail.", "outlook.", "yahoo.", "live.")
 store = {}
+sessions = {}  # sid -> xsrf token
 
 
 def dv(nit):
@@ -79,10 +83,24 @@ def banco(d):
 
 
 STEPS = {"empresa": empresa, "contacto": contacto, "banco": banco}
+INDEX = os.path.join(os.path.dirname(__file__), "public", "index.html")
 
 
 def handle(req):
     p = req.path
+    if p in ("/", "/index.html") and req.method == "GET":
+        sid = req.cookies.get("andina_sid")
+        headers = {}
+        if sid not in sessions:
+            sid = secrets.token_urlsafe(18)
+            sessions[sid] = secrets.token_urlsafe(24)
+            headers["Set-Cookie"] = [f"andina_sid={sid}; Path=/; HttpOnly; SameSite=Lax",
+                                     f"XSRF-TOKEN={sessions[sid]}; Path=/; SameSite=Lax"]
+        return 200, open(INDEX, encoding="utf-8").read(), headers
+    if req.method == "POST" and p.startswith("/api/"):
+        sid = req.cookies.get("andina_sid")
+        if sid not in sessions or req.headers.get("x-xsrf-token") != sessions[sid]:
+            return 419, {"error": "Tu sesión expiró. Recarga la página para continuar."}
     if p == "/api/catalogos" and req.method == "GET":
         return 200, {"tipos": TIPOS, "bancos": BANCOS, "departamentos": {k: v[0] for k, v in DEPARTAMENTOS.items()}}
     if p == "/api/ciudades" and req.method == "GET":
@@ -90,13 +108,16 @@ def handle(req):
         return (200, dep[1]) if dep else (404, {"error": "departamento"})
     if p == "/api/inscripciones" and req.method == "POST":
         i = secrets.token_hex(6)
-        store[i] = {}
+        store[i] = {"sid": req.cookies.get("andina_sid")}
         return 201, {"id": i}, {"Set-Cookie": f"insc={i}; Path=/; HttpOnly; SameSite=Lax"}
     m = re.fullmatch(r"/api/inscripciones/(\w+)/(empresa|contacto|banco|enviar)", p)
     if m and req.method == "POST":
         i, step = m.groups()
-        if i not in store or req.cookies.get("insc") != i:
+        if i not in store or req.cookies.get("insc") != i or store[i]["sid"] != req.cookies.get("andina_sid"):
             return 403, {"error": "La sesión de inscripción no es válida. Vuelve a empezar."}
+        before = list(STEPS)[:list(STEPS).index(step)] if step in STEPS else list(STEPS)
+        if step != "enviar" and any(s not in store[i] for s in before):
+            return 409, {"error": "Completa primero los pasos anteriores."}
         if step == "enviar":
             missing = [s for s in STEPS if s not in store[i]]
             if missing:

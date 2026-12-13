@@ -1,1 +1,1 @@
-La tienda en línea de Mercado Verde: el catálogo con el botón **Agregar** y el carrito. Los productos de la huerta Del Huerto llegan del feed del proveedor. `servidor.py` sirve `public/` y las rutas de `app.py`.
+La tienda en línea de Mercado Verde: el catálogo con el botón **Agregar** y el carrito. El catálogo sale de `data/`: nuestros productos (`catalogo.json`) y el feed de cada proveedor en `data/proveedores/` (hoy, la huerta Del Huerto). `servidor.py` sirve `public/` y las rutas de `app.py`.

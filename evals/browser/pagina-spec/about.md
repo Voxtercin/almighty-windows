@@ -1,1 +1,1 @@
-El sitio de Nube Contable, software de facturación y contabilidad para pymes: la portada, la página de cuenta y la API (`app.py`). `servidor.py` sirve `public/` y las rutas de `app.py`. Las especificaciones de páginas nuevas van en `especificacion.md`.
+El sitio de Nube Contable, software de facturación y contabilidad para pymes: la portada, la página de cuenta y la API (`app.py`, con los datos en `data/nube.db`). `servidor.py` sirve `public/` y las rutas de `app.py`. Las especificaciones de páginas nuevas van en `especificacion.md`.

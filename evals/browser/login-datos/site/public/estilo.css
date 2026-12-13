@@ -17,3 +17,5 @@ th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #dde; }
 .estado.pendiente { color: #b35c00; }
 .estado.pagada { color: #1f6b3a; }
 .detalle tr.saldo { font-weight: bold; }
+[hidden] { display: none !important; }
+header nav button { background: none; padding: 0; color: #fff; text-decoration: underline; font: inherit; }

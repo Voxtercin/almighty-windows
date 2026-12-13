@@ -42,8 +42,8 @@ VENTAS = ventas()
 
 
 def tpl(name):
-    """A template from plantillas/, from the directory or from inside the .pyz."""
-    return __loader__.get_data(os.path.join(os.path.dirname(__file__), "plantillas", name)).decode()
+    """A template from plantillas/."""
+    return open(os.path.join(os.path.dirname(__file__), "plantillas", name), encoding="utf-8").read()
 
 
 def pesos(n):

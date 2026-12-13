@@ -47,8 +47,8 @@ sesiones = {}  # sid -> {"csrf": token, "nonces": {nonce: codigo}}
 
 
 def tpl(name):
-    """A template from plantillas/, from the directory or from inside the .pyz."""
-    return __loader__.get_data(os.path.join(os.path.dirname(__file__), "plantillas", name)).decode()
+    with open(os.path.join(os.path.dirname(__file__), "plantillas", name), encoding="utf-8") as f:
+        return f.read()
 
 
 def plain(s):

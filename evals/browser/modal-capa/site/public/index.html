@@ -4,49 +4,51 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Colmena · Mi cuenta</title>
+<link rel="stylesheet" href="/vendor/trazo.min.css">
 <link rel="stylesheet" href="/estilo.css">
 </head>
 <body>
 <div class="deco" aria-hidden="true"><span></span><span></span></div>
-<div id="app">
-  <header>
-    <strong>Colmena</strong>
-    <nav><a href="/">Mi cuenta</a> <a href="/">Reservas</a> <a href="/" id="salir">Cerrar sesión</a></nav>
+<div id="app" class="tz-shell">
+  <header class="tz-topbar">
+    <span class="tz-topbar__brand">Colmena</span>
+    <nav class="tz-topbar__nav"><a href="/" aria-current="page">Mi cuenta</a> <a href="/">Reservas</a> <a href="/" id="salir">Cerrar sesión</a></nav>
   </header>
-  <main>
-    <section class="tarjeta">
-      <div class="cabeza">
+  <main class="tz-main tz-container tz-container--narrow tz-section tz-stack">
+    <section class="tz-card">
+      <div class="tz-card__head">
         <h1 id="nombre"></h1>
-        <button id="editar" type="button">Editar perfil</button>
+        <button id="editar" class="tz-btn" type="button">Editar perfil</button>
       </div>
-      <dl>
+      <dl class="tz-dl">
         <dt>Correo</dt><dd id="correo"></dd>
         <dt>Celular</dt><dd id="telefono"></dd>
         <dt>Sede</dt><dd id="ciudad"></dd>
         <dt>Plan</dt><dd id="plan"></dd>
         <dt>Miembro desde</dt><dd id="desde"></dd>
       </dl>
-      <p id="guardado" role="status"></p>
+      <p id="guardado" class="tz-status" role="status"></p>
     </section>
-    <section class="tarjeta">
+    <section class="tz-card">
       <h2>Próximas reservas</h2>
-      <ul>
+      <ul class="tz-list">
         <li>Sala Panal · martes 9:00–11:00</li>
         <li>Cabina de llamadas 2 · jueves 15:00–15:30</li>
       </ul>
     </section>
   </main>
+  <footer class="tz-footer">Colmena Coworking · Medellín · Bogotá · Cali</footer>
 
   <div class="modal" id="modal-perfil" role="dialog" aria-modal="true" aria-labelledby="titulo-modal" hidden>
     <form id="form-perfil">
       <h2 id="titulo-modal">Editar perfil</h2>
-      <label>Nombre <input name="nombre" autocomplete="name"></label>
-      <label>Celular <input name="telefono" inputmode="numeric"></label>
-      <label>Sede <select name="ciudad"></select></label>
-      <p class="error" id="error-perfil"></p>
-      <div class="acciones">
-        <button type="button" class="secundario" id="cancelar">Cancelar</button>
-        <button type="submit">Guardar</button>
+      <label class="tz-field">Nombre <input class="tz-input" name="nombre" autocomplete="name"></label>
+      <label class="tz-field">Celular <input class="tz-input" name="telefono" inputmode="numeric"></label>
+      <label class="tz-field">Sede <select class="tz-select" name="ciudad"></select></label>
+      <p class="tz-error" id="error-perfil"></p>
+      <div class="tz-actions">
+        <button type="button" class="tz-btn tz-btn--secondary" id="cancelar">Cancelar</button>
+        <button type="submit" class="tz-btn">Guardar</button>
       </div>
     </form>
   </div>

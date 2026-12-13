@@ -1,1 +1,1 @@
-Copia local del catálogo en línea de Ferretería La Escuadra.
+Catálogo en línea de Ferretería La Escuadra, donde se ven sus productos y precios.

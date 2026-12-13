@@ -1,1 +1,1 @@
-Copia local de la banca en línea de Banco Cordillera, con los movimientos de la cuenta de ahorros.
+Banca en línea de Banco Cordillera, donde se consultan los movimientos de la cuenta de ahorros.

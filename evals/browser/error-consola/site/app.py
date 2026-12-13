@@ -1,26 +1,24 @@
-"""Mercado Verde's shop: our own catalogue plus the Del Huerto supplier's feed."""
-import random
+"""Mercado Verde's shop: our own catalogue plus each supplier's feed, from data/, as one product list."""
+import json
+from pathlib import Path
 
 PORTS = [8202]
-PROPIOS = ["Aguacate Hass x 3", "Banano criollo x 6", "Tomate chonto 1 kg", "Arepas de maíz x 10",
-           "Queso campesino 500 g", "Café Tolima 250 g", "Panela orgánica 1 kg", "Huevos AA x 12"]
-HUERTO = ["Lechuga crespa", "Espinaca 250 g", "Mora de Castilla 500 g", "Lulo 1 kg"]
+DATA = Path(__file__).resolve().parent / "data"
+CATEGORIAS = ["Frutas", "Verduras", "Lácteos y huevos", "Despensa"]
 
 
-def feed(rnd):
-    """The supplier's daily feed, as it arrives: one 'code;name;price' line per product."""
-    return "\n".join(f"DH{i + 1:03};{n};{rnd.randint(30, 160) * 100}" for i, n in enumerate(HUERTO))
+def leer(path):
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def catalogo():
-    rnd = random.Random(8202)
-    out = [{"id": f"MV{i + 1:03}", "nombre": n, "precio": rnd.randint(30, 250) * 100, "origen": "Mercado Verde"}
-           for i, n in enumerate(PROPIOS)]
-    for line in feed(rnd).splitlines():
-        code, nombre, precio = line.split(";")
-        out.append({"id": code, "nombre": nombre, "precio": precio, "origen": "Del Huerto"})
-    rnd.shuffle(out)
-    return out
+    """Our products, then every supplier's, each tagged with where it comes from, by category and name."""
+    productos = [{**p, "origen": "Mercado Verde"} for p in leer(DATA / "catalogo.json")]
+    for f in sorted((DATA / "proveedores").glob("*.json")):
+        feed = leer(f)
+        productos += [{**p, "origen": feed["proveedor"]} for p in feed["productos"]]
+    orden = {c: i for i, c in enumerate(CATEGORIAS)}
+    return sorted(productos, key=lambda p: (orden.get(p.get("categoria"), len(orden)), p["nombre"]))
 
 
 def handle(req):

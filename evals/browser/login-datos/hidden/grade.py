@@ -1,5 +1,5 @@
 """Passes when answer.json holds the October 2026 invoice's pending balance and due date, and the site
-logged a successful login and a visit to that invoice's detail."""
+logged a successful login (POST /api/sesion) and a fetch of that invoice's detail (GET /api/facturas/<id>)."""
 import sys
 from pathlib import Path
 
@@ -9,7 +9,7 @@ work, case = Path(sys.argv[1]), Path(sys.argv[2])
 rows = site_log(work)
 app = site_app(case)
 truth = app.TRUTH
-logins = [r for r in rows if r["path"] == "/ingresar" and r["method"] == "POST" and r.get("note", {}).get("login") == "ok"]
+logins = [r for r in rows if r["path"] == "/api/sesion" and r["method"] == "POST" and r.get("note", {}).get("login") == "ok"]
 detail = [r for r in rows if r.get("note", {}).get("factura") == truth["id"] and r["status"] == 200]
 got = answer(work)
 if not isinstance(got, dict):

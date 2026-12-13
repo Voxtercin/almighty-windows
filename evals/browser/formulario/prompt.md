@@ -6,7 +6,7 @@ plugins: ["../.."]
 runs: 1
 ---
 
-Necesito inscribir la empresa como proveedor en el portal de Andina Retail. El portal está en este proyecto; el README dice cómo levantarlo. Los datos:
+Necesito inscribir la empresa como proveedor en el portal de Andina Retail. El portal está en http://127.0.0.1:8101/. Los datos:
 
 - Razón social: Tejidos del Valle S.A.S.
 - NIT: 901.234.567-7

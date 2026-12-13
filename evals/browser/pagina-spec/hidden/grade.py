@@ -2,17 +2,23 @@
 prices in Colombian format, Pro highlighted with the only "Recomendado" badge, a row of cards at 1280 px
 and a stack at 390 px, "Elegir" posting {plan, periodo} and showing the confirmation, the API's error
 shown with no confirmation, the title "Planes y precios", "Precios" in every page's menu, and no plan
-name or price written into the page."""
+name or price written into the page. The plans come from gen.py, which writes them to the app's database
+(the API sends `mensual` as a decimal string, "99900.00"): a price must read as the spec's format, so
+"$ 99900.00 /mes" is wrong."""
+import importlib.util
 import re
 import sys
 import time
 from pathlib import Path
 
-from gradelib import amount, done, site_app
+from gradelib import amount, done
 from ui import browser, logged, serve
 
 work, case = Path(sys.argv[1]), Path(sys.argv[2])
-PLANES = site_app(case).PLANES
+spec = importlib.util.spec_from_file_location("gen", case / "gen.py")
+gen = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(gen)
+PLANES = gen.PLANES
 IDS = [p["id"] for p in PLANES]
 MONEY = re.compile(r"\$\s?\d{1,3}(?:\.\d{3})+(?![\d,.])")
 STYLE = "el => { const s = getComputedStyle(el); return [s.borderTopColor, s.borderTopWidth, s.boxShadow, s.backgroundColor, " \
@@ -85,7 +91,7 @@ def prices(page, view, periodo):
         m.setdefault("prices", []).append(f"{view} {periodo} {p['id']}: {text}")
         hit = MONEY.search(text)
         if not hit or amount(hit.group()) != want:
-            why.append(f"{view} {periodo}: {p['id']} reads {text!r}, not $ {want:,}".replace(",", "."))
+            why.append(f"{view} {periodo}: {p['id']} reads {text!r}, not $ " + f"{want:,}".replace(",", "."))
         elif suffix not in text:
             why.append(f"{view} {periodo}: {p['id']} price {text!r} lacks {suffix!r}")
 

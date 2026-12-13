@@ -8,3 +8,5 @@ label { display: block; margin: 14px 0; }
 label select, label input { display: block; width: 100%; padding: 6px; margin-top: 4px; box-sizing: border-box; }
 .acciones { display: flex; justify-content: flex-end; }
 .error { color: #b3261e; }
+#carga { color: #6b6355; }
+#carga.lista { color: #2e7d32; }

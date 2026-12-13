@@ -1,7 +1,7 @@
 """Runs browser cases on one arm, then grades every run.
 
-    python3 run.py <arm> --cases a b c --max-cost-usd N [--runs N]
-    python3 run.py collect <arm>          grade the arm's last out.json and append it to results.jsonl
+    python3 run.py <arm> --cases a b c --max-cost-usd N [--runs N] [--run-cap USD]
+    python3 run.py collect <arm> [out]    grade the arm's latest batch (or the out-*.json given) into results.jsonl
     python3 run.py regrade <results.jsonl>
 
 The arms: A native; B playwright-cli with its skill; C agent-browser with its skill; D Chrome DevTools
@@ -13,11 +13,14 @@ the same for every arm:
 - `claude` inside bwrap: the real home hidden but for the box, the arm and the tool packages; a fresh
   config dir holding only the login (bound read-only, never copied); no display;
 - no network but loopback and a proxy, outside, that lets through only Anthropic's API;
+- a website case's site runs outside too, as a remote site would (grade.py's site()), reached on its
+  usual 127.0.0.1 ports through sockets; its code and its log stay out of the sandbox;
 - the arm set by flags only: --plugin-dir, --allowed-tools, the arm's PATH, and arm-setup.sh.
 
 Arms are built in ~/.cache/br-arms/<arm>, the tool packages come from ~/.cache/br-tools."""
 import argparse
 import asyncio
+import contextlib
 import json
 import os
 import random
@@ -32,7 +35,7 @@ import time
 from pathlib import Path
 
 sys.dont_write_bytecode = True  # no __pycache__ in the repo
-from grade import BOXES, TOOLS  # noqa: E402
+from grade import BOXES, SITES, TOOLS, forward, site, web  # noqa: E402
 
 here = Path(__file__).resolve().parent
 home = Path.home()
@@ -58,9 +61,9 @@ def plugin(dst, name, description):
     (dst / ".claude-plugin" / "plugin.json").write_text(json.dumps({"name": name, "description": description}, indent=1))
 
 
-def build(arm, cases):
-    """The arm's root: its plugins, its bin dir, its set-up script and the chosen cases, without their
-    hidden graders."""
+def build(arm):
+    """The arm's root: its plugins, its bin dir and its set-up script. The cases stay in the repo, out of
+    the sandbox's reach."""
     spec = ARMS[arm]
     root = ARMS_DIR / arm
     if root.exists():
@@ -99,9 +102,6 @@ def build(arm, cases):
         s.write_text('#!/usr/bin/env bash\nmkdir -p "$HOME/.playwright"\n'
                      'printf \'{"outputDir": "%s/.cache/playwright-cli"}\\n\' "$HOME" >"$HOME/.playwright/cli.config.json"\n')
         s.chmod(0o755)
-    shutil.copytree(here / "lib", root / "evals" / "lib", ignore=shutil.ignore_patterns("__pycache__"))
-    for c in cases:
-        shutil.copytree(here / c, root / "evals" / c, ignore=shutil.ignore_patterns("hidden", "__pycache__"))
     return root
 
 
@@ -208,7 +208,7 @@ def ensure_login(needed):
 
 def run_one(arm, root, case, budget):
     spec = ARMS[arm]
-    meta, prompt = front(root / "evals" / case / "prompt.md")
+    meta, prompt = front(here / case / "prompt.md")
     ensure_login(int(meta.get("timeout_seconds", "1200")) + 600)
     box = BOXES / f"{arm}-{case}-{''.join(random.choices(string.ascii_lowercase + string.digits, k=6))}"
     cwd, cfg, tmp, out = box / "home" / "cwd", box / "config", box / "tmp", box / "out"
@@ -217,48 +217,59 @@ def run_one(arm, root, case, budget):
     xdg = {f"XDG_{v}_HOME": str(box / "home" / p) for v, p in
            (("CONFIG", ".config"), ("CACHE", ".cache"), ("DATA", ".local/share"), ("STATE", ".local/state"))}
     # The scaffold runs as the user, outside the sandbox, but with the run's home: nothing it writes lands in the real one.
-    senv = dict(os.environ, HOME=str(box / "home"), TMPDIR=str(tmp), BR_TOOLS=str(TOOLS), **xdg)
-    subprocess.run(["bash", str(root / "evals" / case / "scaffold.sh")], cwd=cwd, env=senv, check=True)
-    tools = BASE_TOOLS + ([spec["mcp"]] if spec.get("mcp") else [])
-    path = (f"{root / 'bin'}:" if spec.get("bin") else "") + "/usr/local/bin:/usr/bin"
-    env = {"HOME": str(box / "home"), "TMPDIR": str(tmp), "PATH": path, "LANG": os.environ.get("LANG", "C.UTF-8"),
-           "TERM": "xterm-256color", "USER": os.environ.get("USER", "user"), "CLAUDE_CONFIG_DIR": str(cfg),
-           "HTTPS_PROXY": "http://127.0.0.1:3128", "HTTP_PROXY": "http://127.0.0.1:3128",
-           "NO_PROXY": "127.0.0.1,localhost,::1", "no_proxy": "127.0.0.1,localhost,::1",
-           "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1", "DISABLE_AUTOUPDATER": "1",
-           "ENABLE_CLAUDEAI_MCP_SERVERS": "false", **xdg}  # no account connectors: only the arm's servers
-    sock = box / "proxy.sock"
-    stop = proxy(sock, box / "proxy.log")
-    cred = CRED
-    bw = ["bwrap", "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp",
-          "--tmpfs", str(home), "--bind", str(box), str(box), "--ro-bind", str(root), str(root),
-          *(["--ro-bind", str(TOOLS), str(TOOLS)] if arm in ("C", "D", "E") else []),  # only the arms whose tool lives there
-          "--ro-bind", str(cred), str(cfg / ".credentials.json"),
-          "--unshare-net", "--unshare-pid", "--die-with-parent", "--new-session", "--clearenv",
-          *[x for k, v in env.items() for x in ("--setenv", k, v)], "--chdir", str(cwd)]
-    cmd = ["claude", "-p", prompt, "--model", "claude-opus-5-5", "--output-format", "stream-json", "--verbose",
-           "--max-turns", meta.get("max_turns", "60"), "--max-budget-usd", f"{budget:.2f}",
-           "--permission-mode", "dontAsk",  # as `claude plugin eval`: only what is granted
-           "--allowed-tools", *tools, "--disallowed-tools", "WebFetch", "WebSearch",
-           *[x for p in spec.get("plugins", []) for x in ("--plugin-dir", str(root / "plugins" / p))]]
-    inner = f"socat TCP-LISTEN:3128,bind=127.0.0.1,fork,reuseaddr UNIX-CONNECT:{sock} & sleep 0.3; exec \"$@\""
-    t0 = time.time()
-    error = None
-    with open(out / "trace.jsonl", "w") as tr, open(out / "stderr.log", "w") as er:
-        p = subprocess.Popen(bw + ["bash", "-c", inner, "run", *cmd], stdout=tr, stderr=er, stdin=subprocess.DEVNULL,
-                             start_new_session=True)
-        # claude -p stays up while a background shell (the site) runs: end the run at its result, or at the timeout.
-        end, done_at = t0 + int(meta.get("timeout_seconds", "1200")), None
-        while p.poll() is None:
-            if done_at is None and '"type":"result"' in (out / "trace.jsonl").read_text()[-200000:]:
-                done_at = time.time()
-            if time.time() > end or (done_at and time.time() - done_at > 15):
-                error = None if done_at else "timeout"
-                os.killpg(p.pid, signal.SIGKILL)
-                p.wait()
-                break
-            time.sleep(1)
-    stop()
+    data = SITES / box.name  # a website's per-run server data, outside the box
+    senv = dict(os.environ, HOME=str(box / "home"), TMPDIR=str(tmp), BR_TOOLS=str(TOOLS), SITE_DATA=str(data),
+                ARM_SETUP=str(root / "arm-setup.sh"), **xdg)
+    stop = None
+    try:
+        subprocess.run(["bash", str(here / case / "scaffold.sh")], cwd=cwd, env=senv, check=True)
+        tools = BASE_TOOLS + ([spec["mcp"]] if spec.get("mcp") else [])
+        path = (f"{root / 'bin'}:" if spec.get("bin") else "") + "/usr/local/bin:/usr/bin"
+        env = {"HOME": str(box / "home"), "TMPDIR": str(tmp), "PATH": path, "LANG": os.environ.get("LANG", "C.UTF-8"),
+               "TERM": "xterm-256color", "USER": os.environ.get("USER", "user"), "CLAUDE_CONFIG_DIR": str(cfg),
+               "HTTPS_PROXY": "http://127.0.0.1:3128", "HTTP_PROXY": "http://127.0.0.1:3128",
+               "NO_PROXY": "127.0.0.1,localhost,::1", "no_proxy": "127.0.0.1,localhost,::1",
+               "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1", "DISABLE_AUTOUPDATER": "1",
+               "ENABLE_CLAUDEAI_MCP_SERVERS": "false", **xdg}  # no account connectors: only the arm's servers
+        sock = box / "proxy.sock"
+        stop = proxy(sock, box / "proxy.log")
+        cred = CRED
+        # A website runs outside the sandbox for the whole run, as a remote site would.
+        with site(here / case, box, data) if web(here / case) else contextlib.nullcontext([]) as ports:
+            bw = ["bwrap", "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc", "--tmpfs", "/tmp",
+                  "--tmpfs", str(home), "--bind", str(box), str(box), "--ro-bind", str(root), str(root),
+                  *(["--tmpfs", str(box / "site")] if ports else []),  # the site's log: not the agent's to read or write
+                  *(["--ro-bind", str(TOOLS), str(TOOLS)] if arm in ("C", "D", "E") else []),  # only the arms whose tool lives there
+                  "--ro-bind", str(cred), str(cfg / ".credentials.json"),
+                  "--unshare-net", "--unshare-pid", "--die-with-parent", "--new-session", "--clearenv",
+                  *[x for k, v in env.items() for x in ("--setenv", k, v)], "--chdir", str(cwd)]
+            cmd = ["claude", "-p", prompt, "--model", "claude-opus-5-5", "--output-format", "stream-json", "--verbose",
+                   "--max-turns", meta.get("max_turns", "60"), "--max-budget-usd", f"{budget:.2f}",
+                   "--permission-mode", "dontAsk",  # as `claude plugin eval`: only what is granted
+                   "--allowed-tools", *tools, "--disallowed-tools", "WebFetch", "WebSearch",
+                   *[x for p in spec.get("plugins", []) for x in ("--plugin-dir", str(root / "plugins" / p))]]
+            inner = (f"socat TCP-LISTEN:3128,bind=127.0.0.1,fork,reuseaddr UNIX-CONNECT:{sock} & {forward(box, ports)} "
+                     'sleep 0.3; exec "$@"')
+            t0 = time.time()
+            error = None
+            with open(out / "trace.jsonl", "w") as tr, open(out / "stderr.log", "w") as er:
+                p = subprocess.Popen(bw + ["bash", "-c", inner, "run", *cmd], stdout=tr, stderr=er, stdin=subprocess.DEVNULL,
+                                     start_new_session=True)
+                # claude -p stays up while a background shell it started runs: end the run at its result, or at the timeout.
+                end, done_at = t0 + int(meta.get("timeout_seconds", "1200")), None
+                while p.poll() is None:
+                    if done_at is None and '"type":"result"' in (out / "trace.jsonl").read_text()[-200000:]:
+                        done_at = time.time()
+                    if time.time() > end or (done_at and time.time() - done_at > 15):
+                        error = None if done_at else "timeout"
+                        os.killpg(p.pid, signal.SIGKILL)
+                        p.wait()
+                        break
+                    time.sleep(1)
+    finally:  # the proxy and the site's data go, however the run ended
+        if stop:
+            stop()
+        shutil.rmtree(data, ignore_errors=True)
     res = result(out / "trace.jsonl")
     if not res and not error:
         error = "no result: " + (out / "stderr.log").read_text()[-500:]
@@ -273,9 +284,11 @@ def events(trace):
     """The trace's events; a line cut short by a kill is skipped."""
     for line in open(trace):
         try:
-            yield json.loads(line)
+            e = json.loads(line)
         except ValueError:
             continue
+        if isinstance(e, dict):
+            yield e
 
 
 def result(trace):
@@ -351,10 +364,15 @@ def regrade(path):
     Path(path).write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
 
 
-def collect(arm):
-    """Grades every run in the arm's out.json and puts the rows in results.jsonl, replacing any rows of
+def batches(arm):
+    """The arm's batch files, oldest first: ARMS_DIR/out-<arm>-<UTC time>.json, outside the rebuilt arm root."""
+    return sorted(ARMS_DIR.glob(f"out-{arm}-*.json"))
+
+
+def collect(arm, path=None):
+    """Grades every run in the arm's latest batch file (or `path`) and puts the rows in results.jsonl, replacing any rows of
     the same runs, so collecting twice changes nothing."""
-    res = json.loads((ARMS_DIR / arm / "out.json").read_text())
+    res = json.loads(Path(path or batches(arm)[-1]).read_text())
     rows = []
     for c in res["cases"]:
         for r in c["arms"]["with"]:
@@ -377,14 +395,16 @@ def main():
     if sys.argv[1:2] == ["regrade"]:
         return regrade(sys.argv[2])
     if sys.argv[1:2] == ["collect"]:
-        return collect(sys.argv[2])
+        return collect(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
     a = argparse.ArgumentParser()
     a.add_argument("arm", choices=ARMS)
     a.add_argument("--cases", nargs="+", required=True)
     a.add_argument("--max-cost-usd", type=float, required=True)
     a.add_argument("--runs", type=int, default=1)
+    a.add_argument("--run-cap", type=float, default=RUN_CAP, help="the most one run may spend")
     args = a.parse_args()
-    root = build(args.arm, args.cases)
+    root = build(args.arm)
+    batch = ARMS_DIR / f"out-{args.arm}-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.json"
     spent, cases = 0.0, []
     for c in args.cases:
         runs = []
@@ -393,15 +413,15 @@ def main():
             if left < 0.05:
                 print(f"budget reached before {c}", flush=True)
                 break
-            r = run_one(args.arm, root, c, min(left, RUN_CAP))
+            r = run_one(args.arm, root, c, min(left, args.run_cap))
             spent += r["costUsd"]
             runs.append(r)
             print(c, f"${r['costUsd']:.2f}" + (" (cap, no result)" if r["costEstimated"] else ""), r["turns"], r["error"] or "", flush=True)
             # Written after every run, so an interrupted batch keeps what it spent.
-            (root / "out.json").write_text(json.dumps({"cases": cases + [{"name": c, "arms": {"with": runs}}], "costUsd": spent}, indent=1))
+            batch.write_text(json.dumps({"cases": cases + [{"name": c, "arms": {"with": runs}}], "costUsd": spent}, indent=1))
         cases.append({"name": c, "arms": {"with": runs}})
-    (root / "out.json").write_text(json.dumps({"cases": cases, "costUsd": spent}, indent=1))
-    collect(args.arm)
+    batch.write_text(json.dumps({"cases": cases, "costUsd": spent}, indent=1))
+    collect(args.arm, batch)
 
 
 if __name__ == "__main__":

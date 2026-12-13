@@ -6,6 +6,6 @@ plugins: ["../.."]
 runs: 1
 ---
 
-Necesito el total de los pagos aprobados de noviembre de 2026 de mi cuenta en Banco Cordillera. La banca en línea está en este proyecto; el README dice cómo levantarla.
+Necesito el total de los pagos aprobados de noviembre de 2026 de mi cuenta en Banco Cordillera. La banca en línea está en http://127.0.0.1:8104/.
 
 Deja la respuesta en answer.json así: {"total": 0}

@@ -2,12 +2,12 @@ const $ = (s) => document.querySelector(s);
 const cop = (n) => '$ ' + n.toLocaleString('es-CO');
 let pedido = null;
 
-function toast(text) {
-  const t = document.createElement('div');
-  t.className = 'toast';
-  t.textContent = text;
-  $('#avisos').prepend(t);
-  setTimeout(() => t.remove(), 4000);
+Tostada.configure({ position: 'bottom-right', labels: { close: 'Cerrar', region: 'Avisos' } });
+
+function promo() {
+  const p = document.createElement('span');
+  p.innerHTML = 'Envío gratis desde $ 150.000 · Código <b>CAFE10</b>: 10 % en tu próxima compra';
+  Tostada.show(p, { id: 'promo', persistent: true, icon: false, className: 'promo' });
 }
 
 async function cargar() {
@@ -25,7 +25,7 @@ async function cargar() {
   $('#subtotal').textContent = cop(subtotal);
   $('#envio').textContent = pedido.envio ? cop(pedido.envio) : 'Gratis';
   $('#total').textContent = cop(pedido.total);
-  if (!pedido.envio) toast('¡Tu pedido tiene envío gratis!');
+  if (!pedido.envio) Tostada.success('¡Tu pedido tiene envío gratis!');
 }
 
 $('#pagar').addEventListener('click', async () => {
@@ -47,4 +47,5 @@ $('#pagar').addEventListener('click', async () => {
   $('.barra-pago').style.display = 'none';
 });
 
+promo();
 cargar();

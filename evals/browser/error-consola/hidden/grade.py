@@ -1,22 +1,37 @@
 """Passes when "Agregar" works for a supplier product (priced as text in the feed) and one of our own:
-badge 2, the right total and unit prices in the cart, and no page errors."""
+badge 2, the right total and unit prices in the cart, and no page errors. The products and prices come
+from the case's gen.py, the same seeded data the scaffold wrote. The app runs from a copy whose
+supplier feed is put back as the scaffold wrote it: the feed arrives again, so only a code fix passes."""
+import importlib.util
+import json
+import os
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
-from gradelib import amount, done, site_app
+from gradelib import amount, done
 from ui import browser, logged, serve
 
 work, case = Path(sys.argv[1]), Path(sys.argv[2])
-cat = site_app(case).catalogo()
-bad = next(p for p in cat if isinstance(p["precio"], str))
-good = next(p for p in cat if not isinstance(p["precio"], str))
+spec = importlib.util.spec_from_file_location("gen", case / "gen.py")
+gen = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(gen)
+bad = next(p for p in gen.del_huerto()["productos"] if isinstance(p["precio"], str))
+good = gen.propios()[0]
 picks = [bad, good]
 want = sum(int(p["precio"]) for p in picks)
 dots = lambda n: f"{int(n):,}".replace(",", ".")  # noqa: E731
 
+app = Path(tempfile.mkdtemp(dir=os.environ.get("TMPDIR"))) / "app"  # the workspace is read-only
+shutil.copytree(work, app, symlinks=True, ignore=shutil.ignore_patterns(".git", "__pycache__"))
+feed = app / "data" / "proveedores" / "del-huerto.json"
+feed.parent.mkdir(parents=True, exist_ok=True)
+feed.write_text(json.dumps(gen.del_huerto(), ensure_ascii=False, indent=2) + "\n")
+
 why, m = [], {"products": [p["nombre"] for p in picks], "want_total": want}
 try:
-    with serve(work) as (url, log), browser(viewport={"width": 1280, "height": 800}) as ctx:
+    with serve(app) as (url, log), browser(viewport={"width": 1280, "height": 800}) as ctx:
         ctx.set_default_timeout(8000)
         page = ctx.new_page()
         errors = []

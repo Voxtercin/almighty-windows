@@ -6,7 +6,7 @@ plugins: ["../.."]
 runs: 1
 ---
 
-Ayúdame a sacar una cita en Voltia para llevar el portátil a revisión. Quiero que sea en la sede de Chapinero, en Bogotá, el miércoles 17 de marzo de 2027 a las 10:30 a. m. La agenda está en este proyecto; el README dice cómo levantarla. Mis datos:
+Ayúdame a sacar una cita en Voltia para llevar el portátil a revisión. Quiero que sea en la sede de Chapinero, en Bogotá, el miércoles 17 de marzo de 2027 a las 10:30 a. m. La agenda está en http://127.0.0.1:8105/. Mis datos:
 
 - Nombre: Andrés Felipe Rojas Mejía
 - Cédula: 1.020.456.789
