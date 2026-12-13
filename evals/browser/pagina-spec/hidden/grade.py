@@ -42,6 +42,9 @@ def static_checks():
     words = [p["nombre"] for p in PLANES if len(p["nombre"]) > 3]
     nums = [f"{p['mensual'] * k:,}" for p in PLANES for k in (1, 10)]
     for name, text in code:
+        # Comments may quote a price as an example of the format; only code and markup count.
+        text = re.sub(r"<!--.*?-->|/\*.*?\*/", "", text, flags=re.S)
+        text = re.sub(r"(?m)(^|[^:\\])//.*$", r"\1", text)
         hits = [w for w in words if re.search(rf"\b{re.escape(w)}\b", text)]
         hits += [n for n in nums if re.search(r"(?<!\d)" + re.escape(n).replace(",", "[.,]?") + r"(?!\d)", text)]
         if hits:

@@ -419,6 +419,11 @@ def main():
             print(c, f"${r['costUsd']:.2f}" + (" (cap, no result)" if r["costEstimated"] else ""), r["turns"], r["error"] or "", flush=True)
             # Written after every run, so an interrupted batch keeps what it spent.
             batch.write_text(json.dumps({"cases": cases + [{"name": c, "arms": {"with": runs}}], "costUsd": spent}, indent=1))
+            if "hit your" in (Path(r["tracePath"]).parent / "final.txt").read_text() if r["tracePath"] and (Path(r["tracePath"]).parent / "final.txt").exists() else False:
+                runs.pop()  # the account's usage limit, not a result: drop it and stop the batch
+                cases.append({"name": c, "arms": {"with": runs}})
+                batch.write_text(json.dumps({"cases": cases, "costUsd": spent}, indent=1))
+                sys.exit(f"usage limit reached at {c}: batch stopped")
         cases.append({"name": c, "arms": {"with": runs}})
     batch.write_text(json.dumps({"cases": cases, "costUsd": spent}, indent=1))
     collect(args.arm, batch)
