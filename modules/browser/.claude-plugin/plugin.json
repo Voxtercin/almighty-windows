@@ -1,0 +1,4 @@
+{
+  "name": "browser",
+  "description": "Browser: use websites and check the web apps Claude builds, with playwright-cli and its own skill"
+}

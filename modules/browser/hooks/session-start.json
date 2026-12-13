@@ -1,0 +1,6 @@
+{
+  "hookSpecificOutput": {
+    "hookEventName": "SessionStart",
+    "additionalContext": "When a task needs a real browser (using a website, or checking a web app), load the playwright-cli skill first."
+  }
+}

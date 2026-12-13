@@ -200,6 +200,28 @@ for id in $ours; do
   grep -qxF -- "${id%@almighty}" <<<"$listed" || claude plugin uninstall "$id" --scope user </dev/null || failed+=("uninstall $id")
 done
 
+step "Browser"
+# playwright-cli's own skill ships inside its package, and its installer copies
+# it into ~/.claude/skills. It does so on every run, so the copy follows the
+# package's updates. Its snapshots and screenshots go to ~/.cache/playwright-cli,
+# not into the project. Any other settings in the user's config are kept.
+pw_config=$HOME/.playwright/cli.config.json
+if [[ ! -d $ALMIGHTY_PATH/modules/browser ]]; then
+  echo "No browser module: skipped."
+elif ! command -v playwright-cli >/dev/null; then
+  failed+=("playwright-cli skill")
+else
+  playwright-cli install --skills --global </dev/null >/dev/null || failed+=("playwright-cli skill")
+  mkdir -p -- "${pw_config%/*}"
+  [[ -s $pw_config ]] || echo '{}' >"$pw_config"
+  if pw=$(jq --arg d "$HOME/.cache/playwright-cli" '.outputDir //= $d' "$pw_config"); then
+    printf '%s\n' "$pw" >"$pw_config"
+  else
+    failed+=("playwright-cli config")
+  fi
+  echo "playwright-cli: skill and config in place."
+fi
+
 step "BMad Method"
 # The method module's skills, from BMAD's own installer, into ~/.claude/skills for every project. Its installer
 # always writes to <directory>/.claude, whatever CLAUDE_CONFIG_DIR says, and leaves ~/skills-lock.json.

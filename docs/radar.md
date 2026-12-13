@@ -12,6 +12,7 @@ Where each tool stands, by the rings in [the method](method.md). Adopt and Trial
 | Library documentation | Context7, by the user's choice over a tie | [0005](decisions/0005-library.md) |
 | Working method in every session | [The BMad Method](https://github.com/bmad-code-org/BMAD-METHOD), by the user's choice: it scored below Claude Code alone in the eval, and the user confirmed it on real work | [0009](decisions/0009-bmad.md) |
 | Data analysis, statistics, SQL and charts | Anthropic's `data` plugin, loaded through a session hook, with its cloud servers denied; DuckDB, Polars, SciPy, statsmodels and scikit-learn | [0010](decisions/0010-data.md) |
+| Browser: using websites and checking web apps | playwright-cli with its own skill, loaded through a session hook; Google Chrome | [0013](decisions/0013-browser.md) |
 | Documents | Native `Read` and MinerU to read PDFs; Anthropic's Office skills; TeX Live, Typst and pandoc; OCRmyPDF | [0007](decisions/0007-documents.md) |
 
 ## Trial
@@ -56,6 +57,11 @@ Earlier ideas are in [the 2026-12-04 research](https://github.com/almondsun/almi
 | Posit's Shiny skills | No gain over Claude Code with the `data` module, at about a quarter more cost, and unrequested test files ([0012](decisions/0012-dashboards.md)) | Claude Code with the `data` module |
 | HoloViz's skills | No gain over Claude Code with the `data` module on Panel, at about half more cost ([0012](decisions/0012-dashboards.md)) | Claude Code with the `data` module |
 | Evidence, Observable Framework, Rill | Not measured: Evidence's agent tools come only with its hosted Studio, Observable Framework is in maintenance mode, Rill needs its own server ([0012](decisions/0012-dashboards.md)) | Claude Code with the `data` module |
+| agent-browser | Tied with playwright-cli on quality, but an extra package, only in the AUR and packaged by third parties ([0013](decisions/0013-browser.md)) | playwright-cli |
+| Chrome DevTools MCP | Tied with playwright-cli on quality, at more cost, and it sends usage statistics by default ([0013](decisions/0013-browser.md)) | playwright-cli |
+| Playwright MCP | The lowest of the tools in the blind review, and it leaves `.playwright-mcp/` in projects ([0013](decisions/0013-browser.md)) | playwright-cli |
+| Claude in Chrome | Last in every independent comparison ([0013](decisions/0013-browser.md)) | playwright-cli |
+| browser-use, BrowserMCP, Stagehand, Skyvern, Lightpanda | No independent measurement with Claude driving them, their own model key or cloud, or no rendering ([0013](decisions/0013-browser.md)) | playwright-cli |
 | oh-my-claudecode | About 39 state files written into every project ([0009](decisions/0009-bmad.md)) | The BMad Method |
 
 ## Native is enough

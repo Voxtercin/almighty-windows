@@ -1,0 +1,4 @@
+# Omarchy ships both. They are listed so the module still works if either
+# was removed. playwright-cli drives the installed Chrome.
+playwright-cli
+google-chrome
