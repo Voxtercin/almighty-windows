@@ -28,6 +28,11 @@
       "name": "data",
       "source": "./modules/data",
       "description": "Data work: analysis and cleaning, statistics and ML, SQL, large files, charts and notebooks"
+    },
+    {
+      "name": "browser",
+      "source": "./modules/browser",
+      "description": "Using websites and checking the web apps Claude builds, with playwright-cli"
     }
   ]
 }

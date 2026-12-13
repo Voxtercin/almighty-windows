@@ -22,7 +22,7 @@ Nothing to do: **Update → Omarchy** (or `omarchy update`) also pulls this repo
 
 ## What it configures
 
-> **Trust.** Every Omarchy update runs this repo's latest `main` with passwordless sudo, and installs the latest releases of the tools it lists, the BMad Method among them; Claude Code runs without permission prompts. Install it only if you trust whoever can push here and those tools' publishers; otherwise, use a fork of your own.
+> **Trust.** Every Omarchy update runs this repo's latest `main` with passwordless sudo, and installs the latest releases of the tools it lists, the BMad Method among them; Claude Code runs without permission prompts, and with the `browser` module, once you connect your Chrome to playwright-cli, it may use your real profile when a task needs your sessions. Install it only if you trust whoever can push here and those tools' publishers; otherwise, use a fork of your own.
 
 **Claude Code settings** ([decision](docs/decisions/0003-claude-settings.md)). `claude/settings.json` is merged into `~/.claude/settings.json`. Other keys are left alone, and permission rules and denied MCP servers are added to the user's own rather than replacing them.
 - Bypass mode, and passwordless sudo through `omarchy sudo passwordless permanent`.
@@ -40,6 +40,7 @@ Nothing to do: **Update → Omarchy** (or `omarchy update`) also pulls this repo
 
   It takes about 10 GB, mostly TeX Live. MinerU's settings are conservative defaults, safe on any machine. The skills need `python` to be the system one (`/usr/bin/python`). [Decision](docs/decisions/0007-documents.md).
 - **data:** [Anthropic's data skills](https://github.com/anthropics/knowledge-work-plugins/tree/main/data) for analysis, statistics, SQL and charts: a session hook has Claude load them for data work; DuckDB, Polars, SciPy, statsmodels, scikit-learn and the SQLite, PostgreSQL and MariaDB clients. The plugin's cloud servers are blocked: its skills work on local files and databases. [Decision](docs/decisions/0010-data.md). Pipelines with dbt, dlt, Airflow or Dagster need nothing more ([decision](docs/decisions/0011-pipelines.md)), nor do dashboards with Streamlit, Shiny, Panel or plain HTML ([decision](docs/decisions/0012-dashboards.md)).
+- **browser:** [playwright-cli](https://github.com/microsoft/playwright-cli) and Google Chrome, both shipped by Omarchy, for using websites and for checking the web apps Claude builds. A session hook has Claude load playwright-cli's own skill, which `install` copies into `~/.claude/skills`. Its snapshots go to `~/.cache/playwright-cli`, not into the project. It uses a temporary profile. It can use your real Chrome profile when a task needs your sessions, once you install the Playwright extension in Chrome or start Chrome with remote debugging. In bypass mode, a malicious page could then act on every account signed in there. [Decision](docs/decisions/0013-browser.md).
 - **method:** [the BMad Method](https://github.com/bmad-code-org/BMAD-METHOD) as the working method, the user's choice: a session hook has every session build through it. `install` puts its skills in `~/.claude/skills` (not under another `CLAUDE_CONFIG_DIR`) and its lock file in `~/skills-lock.json`. In a project, BMad keeps its set-up in `_bmad/` and its plans in `_bmad-output/`. [Decision](docs/decisions/0009-bmad.md).
 
 ### How modules work
