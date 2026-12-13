@@ -1,1 +1,0 @@
-El sitio de Estudio Guadua, taller de muebles en guadua y madera: portada, trabajos y el formulario de contacto. Los mensajes del formulario quedan en el servidor y se ven en `/admin/mensajes`. `servidor.py` sirve `public/` y las rutas de `app.py`.

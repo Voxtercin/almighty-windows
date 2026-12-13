@@ -1,1 +1,0 @@
-Página de rastreo de pedidos de Envíos Rápidos del Sur, donde los clientes siguen sus envíos. El código de entrega lo muestra un widget del proveedor de entregas, servido desde http://127.0.0.1:8109/.

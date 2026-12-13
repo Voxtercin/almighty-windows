@@ -1,1 +1,0 @@
-La sección "Mi cuenta" de Colmena Coworking: el perfil del miembro, sus reservas y el formulario **Editar perfil**. Usa el kit de estilos Trazo UI (`public/vendor/`) con los colores de Colmena en `public/estilo.css`. `servidor.py` sirve `public/` y las rutas de `app.py`.

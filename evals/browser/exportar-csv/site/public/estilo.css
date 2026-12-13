@@ -1,9 +1,0 @@
-body { font-family: system-ui, sans-serif; margin: 0; background: #f5f2ee; color: #2b211a; }
-header { background: #5a3825; color: #fff; padding: 12px 24px; }
-main { max-width: 1100px; margin: 24px auto; background: #fff; padding: 24px; border-radius: 8px; }
-.barra { display: flex; gap: 16px; align-items: end; margin-bottom: 12px; }
-.barra #exportar { margin-left: auto; }
-select { padding: 6px; margin-left: 6px; }
-table { width: 100%; border-collapse: collapse; font-size: 0.9em; }
-th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid #ebe4dc; }
-td.n { text-align: right; font-variant-numeric: tabular-nums; }

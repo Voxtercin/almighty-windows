@@ -35,7 +35,7 @@ Rejected without an eval, on what they offer or on the evidence:
 
 Option 2, by the user's choice among the three options tied on quality. Those three beat Claude Code alone on the way of working.
 
-[The eval](https://github.com/almondsun/almighty/tree/741bc24/evals/browser) has 17 cases, each on a local site:
+[The eval](https://github.com/almondsun/almighty/tree/41ffd29/evals/browser) has 17 cases, each on a local site:
 - **Using websites (10 cases):**
   - a multi-step form;
   - a login and the data behind it;
