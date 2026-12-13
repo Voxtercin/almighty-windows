@@ -94,4 +94,7 @@ playwright-cli was chosen over agent-browser: Omarchy already ships it and Micro
 
 ## Confirmation
 
-Pending: fresh sessions after `install`.
+`install` ran twice without errors. Fresh sessions with almighty's plugins and settings each received the hook:
+- **Fixing a local app's button:** it loaded the playwright-cli skill and checked the fix in the browser. It changed only the file with the bug, and closed the browser.
+- **Signing up through a local form:** it did not open a browser. It sent the form's request to the same endpoint, and said so. The eval showed this too: the tools also took that route on simple sites.
+- **Reading a project's README:** no browser.
