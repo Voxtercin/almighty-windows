@@ -91,12 +91,17 @@ echo '{"name":"exa"}' >"$tmp/decoy/exa/.claude-plugin/plugin.json"
 claude plugin marketplace add "$tmp/decoy" >/dev/null 2>&1 || fail "could not add the decoy marketplace"
 claude plugin install exa@decoy --scope user </dev/null >/dev/null 2>&1 || fail "could not install the decoy plugin"
 
+# The user's own playwright-cli config: install adds outputDir and keeps the rest.
+mkdir -p "$HOME/.playwright"
+echo '{"browser":{"isolated":true}}' >"$HOME/.playwright/cli.config.json"
+
 "$clone/install" </dev/null >"$tmp/first.log" 2>&1 || { cat "$tmp/first.log"; fail "the first run failed"; }
 
 plugins=$(claude plugin list --json)
 for id in method@almighty exa@claude-plugins-official web@almighty \
   context7@claude-plugins-official library@almighty empty@almighty \
-  documents@almighty document-skills@anthropic-agent-skills data@almighty data@knowledge-work-plugins; do
+  documents@almighty document-skills@anthropic-agent-skills data@almighty data@knowledge-work-plugins \
+  browser@almighty; do
   jq -e --arg id "$id" 'any(.[]; .id == $id and .enabled == true)' <<<"$plugins" >/dev/null ||
     fail "$id is not installed and enabled"
 done
@@ -113,6 +118,12 @@ session_hook method | jq -e '.hookSpecificOutput.additionalContext | contains("b
   fail "the method module's session hook does not point to the bmad skill"
 session_hook data | jq -e '.hookSpecificOutput.additionalContext | contains("data:analyze")' >/dev/null ||
   fail "the data module's session hook does not point to data:analyze"
+session_hook browser | jq -e '.hookSpecificOutput.additionalContext | contains("playwright-cli skill")' >/dev/null ||
+  fail "the browser module's session hook does not point to the playwright-cli skill"
+[[ -f $HOME/.claude/skills/playwright-cli/SKILL.md ]] || fail "install did not copy playwright-cli's skill"
+jq -e --arg d "$HOME/.cache/playwright-cli" '.outputDir == $d and .browser.isolated == true' \
+  "$HOME/.playwright/cli.config.json" >/dev/null || fail "install did not set outputDir, or lost the user's playwright-cli settings"
+cp "$HOME/.playwright/cli.config.json" "$tmp/pw.first"
 grep -q '^pyfiglet ' < <(uv tool list) || fail "pyfiglet is not installed"
 grep -q '^pycowsay ' < <(uv tool list) || fail "a uv-tools line with options did not install its tool"
 grep -qx 'home = /usr/bin' "$UV_TOOL_DIR/pycowsay/pyvenv.cfg" || fail "the options of a uv-tools line did not reach uv"
@@ -192,9 +203,11 @@ jq -e 'any(.[]; .id == "blank@almighty" and .enabled == true)' <<<"$plugins" >/d
 for line in 'web: already installed.' 'exa: already installed.' 'pyfiglet: already installed.' \
   'context7: already installed.' 'library: already installed.' \
   'documents: already installed.' 'document-skills: already installed.' \
-  'data: already installed.' 'method: already installed.'; do
+  'data: already installed.' 'method: already installed.' 'browser: already installed.' \
+  'playwright-cli config: already set.'; do
   grep -qF "$line" "$tmp/second.log" || { cat "$tmp/second.log"; fail "the update run does not say '$line'"; }
 done
+cmp -s "$tmp/pw.first" "$HOME/.playwright/cli.config.json" || fail "the update run rewrote the playwright-cli config"
 # Only the edge module lists pyfiglet, as its last line.
 [[ $(grep -cF 'pyfiglet: already installed.' "$tmp/second.log") -eq 1 ]] ||
   fail "the last line of a list without a trailing newline is ignored"

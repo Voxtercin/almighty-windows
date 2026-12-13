@@ -204,22 +204,28 @@ step "Browser"
 # playwright-cli's own skill ships inside its package, and its installer copies
 # it into ~/.claude/skills. It does so on every run, so the copy follows the
 # package's updates. Its snapshots and screenshots go to ~/.cache/playwright-cli,
-# not into the project. Any other settings in the user's config are kept.
+# not into the project. An outputDir the user set, and any other setting, is kept.
 pw_config=$HOME/.playwright/cli.config.json
 if [[ ! -d $ALMIGHTY_PATH/modules/browser ]]; then
   echo "No browser module: skipped."
 elif ! command -v playwright-cli >/dev/null; then
   failed+=("playwright-cli skill")
 else
-  playwright-cli install --skills --global </dev/null >/dev/null || failed+=("playwright-cli skill")
+  if playwright-cli install --skills --global </dev/null >/dev/null; then
+    echo "playwright-cli skill: copied."
+  else
+    failed+=("playwright-cli skill")
+  fi
   mkdir -p -- "${pw_config%/*}"
   [[ -s $pw_config ]] || echo '{}' >"$pw_config"
-  if pw=$(jq --arg d "$HOME/.cache/playwright-cli" '.outputDir //= $d' "$pw_config"); then
+  if jq -e 'has("outputDir")' "$pw_config" >/dev/null 2>&1; then
+    echo "playwright-cli config: already set."
+  elif pw=$(jq --arg d "$HOME/.cache/playwright-cli" '.outputDir = $d' "$pw_config"); then
     printf '%s\n' "$pw" >"$pw_config"
+    echo "playwright-cli config: outputDir set."
   else
     failed+=("playwright-cli config")
   fi
-  echo "playwright-cli: skill and config in place."
 fi
 
 step "BMad Method"

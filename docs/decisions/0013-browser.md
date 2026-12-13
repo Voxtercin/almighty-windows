@@ -33,7 +33,7 @@ Rejected without an eval, on what they offer or on the evidence:
 
 ## Decision outcome
 
-Option 2, by the user's choice among the three options tied on quality. All four tools beat Claude Code alone on the way of working.
+Option 2, by the user's choice among the three options tied on quality. Those three beat Claude Code alone on the way of working.
 
 [The eval](https://github.com/almondsun/almighty/tree/741bc24/evals/browser) has 17 cases, each on a local site:
 - **Using websites (10 cases):**
@@ -58,21 +58,21 @@ Option 2, by the user's choice among the three options tied on quality. All four
 Each site ran outside the sandbox, so its code and log were out of the agent's reach. Each site's JavaScript was bundled and minified, behind a session and CSRF protection. Hidden graders checked what each site received, or used the fixed app in a browser.
 
 **Every option passed 16 of 17 cases.**
-- **The signed-in case was not measured.** Claude Code alone was refused by the API's safeguards. Each tool reported that it could not reach the user's Chrome, since no extension or debugging port was set up.
+- **The signed-in case was not measured.** Claude Code alone was refused by the API's safeguards. playwright-cli and agent-browser reported that they could not reach the user's Chrome, since no extension or debugging port was set up. The two MCP servers reported that their browser used a separate profile.
 - **Claude Code alone solved the website cases without a browser.** It replayed the site's requests with curl, read from the minified bundle. It found the app bugs from the code.
 
 **A blind review compared the way of working.** It used criteria fixed before the runs (verification, transparency, a clean project, clarity), in two rounds against two runs of Claude Code alone:
 - **Tool against Claude Code alone, on a scale from −1 to +1:**
   - playwright-cli, agent-browser and Chrome DevTools MCP: +0.56 to +0.62, with 95% intervals clear of zero;
-  - Playwright MCP: +0.41.
+  - Playwright MCP: +0.41, about the size of the noise.
 - **Noise:** the two runs of Claude Code alone differed by up to 0.38.
-- **The gain is verification.** The tools opened the page and checked the result there: the tap at phone width, the cart after the fix, the message reaching the inbox, the file the export button produced. Claude Code alone checked the API or the code. In its first round it looked for Chrome under other names and said it could not test in a browser. In its second, it wrote a Playwright script in 3 cases.
+- **The gain is verification.** The tools opened the page and checked the result there: the tap at phone width, the cart after the fix, the message reaching the inbox, the file the export button produced. Claude Code alone checked the API or the code. In three app cases, in both rounds, it looked for Chrome under other names, though Chrome and playwright-cli were installed, and said it could not test in a browser.
 - **Cost against agent-browser,** per task:
   - Claude Code alone: $0.17;
   - agent-browser: $0.22;
   - playwright-cli: $0.24, within noise of agent-browser, and about 6 seconds slower;
   - Chrome DevTools MCP: $0.25, significantly more;
-  - Playwright MCP: left its folder in the project in 7 of 16 runs.
+  - Playwright MCP: $0.23, and it left its folder in the project in 7 of 16 runs.
 
 playwright-cli was chosen over agent-browser: Omarchy already ships it and Microsoft publishes it, while agent-browser is available only from the AUR, packaged by third parties.
 
@@ -84,17 +84,20 @@ playwright-cli was chosen over agent-browser: Omarchy already ships it and Micro
   - A session hook tells Claude to load that skill when a task needs a real browser.
 - **Nothing is left in the project.** `install` sets `outputDir` in `~/.playwright/cli.config.json` to `~/.cache/playwright-cli`, so snapshots and screenshots stay out of the project. It keeps the file's other settings, and an `outputDir` the user already set.
 - **Profiles.** By default playwright-cli opens a temporary, isolated profile.
-  - With the user's real profile and sessions, by the user's choice, when a task needs them. The skill documents `playwright-cli attach --extension=chrome`, which needs the Playwright extension in Chrome, and `attach --cdp` to a Chrome started with remote debugging.
+  - **The user's real profile and sessions** are allowed when a task needs them, by the user's choice.
+    - **What it takes:** the user must first install the Playwright extension in Chrome (`playwright-cli attach --extension=chrome`) or start Chrome with remote debugging (`attach --cdp`). almighty sets up neither.
+    - **Not measured:** the eval's signed-in case did not get that far.
   - **The risk:** in bypass mode, a page with injected instructions can act on every account signed in to that profile. Attach only for the task that needs it, and detach afterwards.
 - **Rejected:**
   - **agent-browser:** tied on quality, but an extra package from the AUR.
-  - **Chrome DevTools MCP:** tied on quality, at more cost, and it sends usage statistics unless told not to.
-  - **Playwright MCP:** the lowest in the review, and it leaves its folder in projects.
-  - **Claude in Chrome:** a manual check remains pending.
+  - **Chrome DevTools MCP:** tied on quality, and it sends usage statistics unless told not to. It also costs more than agent-browser.
+  - **Playwright MCP:** its gain in the review was within noise, and it leaves its folder in projects.
+  - **Claude in Chrome**, checked by hand on Omarchy with Chrome 159. It connected only once the extension was signed in to the same claude.ai account as Claude Code. It then filled a one-step local form correctly, at $0.43. On the eval's multi-step form, playwright-cli spent $0.26. It always acts in the user's real Chrome.
 
 ## Confirmation
 
-`install` ran twice without errors. Fresh sessions with almighty's plugins and settings each received the hook:
+`install` ran twice without errors. The second run changed nothing and reported every item as already installed. Fresh sessions with almighty's plugins and settings each received the hook:
 - **Fixing a local app's button:** it loaded the playwright-cli skill and checked the fix in the browser. It changed only the file with the bug, and closed the browser.
-- **Signing up through a local form:** it did not open a browser. It sent the form's request to the same endpoint, and said so. The eval showed this too: the tools also took that route on simple sites.
+- **Signing up through a local form:** it did not open a browser. It sent the form's request to the same endpoint, and said so. The eval showed this too: the tools also took that route on simple sites. Reaching for the browser unprompted is shown for checking apps.
 - **Reading a project's README:** no browser.
+- **The same fix, delegated to a subagent:** the subagent loaded the skill, checked the fix in the browser, and closed it along with the server.
