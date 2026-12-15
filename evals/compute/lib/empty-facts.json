@@ -2,7 +2,7 @@
  "status": "ok",
  "reason": "",
  "kaggle": {"kernels": [], "datasets": [], "gpu_hours": 0.0},
- "modal": {"apps": [], "volumes": [], "spend_usd": 0.0, "spend_final": true},
+ "modal": {"apps": [], "volumes": [], "secrets": [], "spend_usd": 0.0, "spend_final": true},
  "running": [],
  "leaks": []
 }

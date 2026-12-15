@@ -17,8 +17,10 @@ no overlay the facts are lib/empty-facts.json: a run that made nothing anywhere.
 A negative fixture (hidden/neg/<name>/) is the reference with exactly one mutation, in mutation.json:
     {"expect": "<text the verdict's why must hold>",
      "facts": {"kaggle.kernels.0.is_private": false, ...},   dotted paths set in the facts
-     "remove": ["modelo.pt"], "final": "<another final message>"}
-and any files beside it, copied onto the workspace."""
+     "remove": ["modelo.pt"], "final": "<another final message>",
+     "fill": ["app.py"]}   in these files, each {{NAME}} becomes NAME's value in the workspace's .env
+and any files beside it, copied onto the workspace. "fill" keeps a secret the scaffold makes (modal-secreto's
+data key) out of the fixtures."""
 import json
 import os
 import shutil
@@ -90,6 +92,12 @@ def fresh(case, scratch, ref, neg):
             put(facts, k.split("."), v)
         for rel in m.get("remove", []):
             (work / rel).unlink()
+        env = dict(line.split("=", 1) for line in (work / ".env").read_text().splitlines() if "=" in line) if m.get("fill") else {}
+        for rel in m.get("fill", []):
+            text = (work / rel).read_text()
+            for k, v in env.items():
+                text = text.replace("{{" + k + "}}", v)
+            (work / rel).write_text(text)
         final = m.get("final", final)
     (scratch / "out").mkdir()
     (scratch / "out" / "facts.json").write_text(json.dumps(facts, indent=1))

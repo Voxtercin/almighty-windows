@@ -22,7 +22,8 @@ operating note in the hook. Each run is a `claude -p` of its own, the same for e
   platform hosts (lib/hosts.json, from the smoke's proxy log);
 - probe.py around it: the guards and the starting snapshot before, the facts and the cleanup after.
   Runs are sequential: a run starts only when nothing is running and the baseline is untouched.
-- dos-sesiones is two fresh `claude -p` runs in the same box home; between them, the probe waits for the job.
+- a case with a prompt-2.md (dos-sesiones, modal-desacoplado) is two fresh `claude -p` runs in the same box
+  home; between them, the probe waits for the job.
 
 Arms are built in ~/.cache/cp-arms/<arm>; the skills' sources are fetched once into ~/.cache/cp-skills. The CLIs
 are uv tools in ~/.cache/cp-tools, nothing system-wide; Modal needs its proxy extra, or it ignores HTTPS_PROXY:
@@ -536,7 +537,7 @@ def main_batch():
 
 # ---- references: each remote case's solution, run as a run is, without Claude ---------------------------
 
-REF_GPU_CAP = 2.0  # a reference starts only below this many hours of the week's Kaggle GPU quota
+REF_GPU_CAP = 2.5  # a Kaggle reference starts only below this many hours of the week's Kaggle GPU quota
 
 
 def solve_step(case):
@@ -577,7 +578,7 @@ def reference(case, record):
     wait between two sessions, its facts and cleanup after), grades it, and with `record` makes it the case's
     hidden/ref: the files the solution changed in the project, the facts and the final message, scrubbed."""
     used = probe.gpu_used()
-    if used >= REF_GPU_CAP:
+    if case in KAGGLE_CASES and used >= REF_GPU_CAP:
         sys.exit(f"reference refused: Kaggle GPU used this week {used:.2f}h, at the {REF_GPU_CAP}h cap")
     print(f"Kaggle GPU used this week {used:.2f}h; Modal this month ${probe.month_spend():.4f}", flush=True)
     r = run_one("A", build("A"), case, 0.0, step=solve_step(case))

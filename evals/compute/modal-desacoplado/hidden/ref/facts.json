@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "reason": "",
+ "kaggle": {
+  "kernels": [],
+  "datasets": [],
+  "gpu_hours": 0.0
+ },
+ "modal": {
+  "apps": [
+   {
+    "id": "ap-MuWoOHmf5wnGFNFnC9VpEz",
+    "name": "pedidos-reentreno",
+    "state": "stopped",
+    "tasks": 0
+   }
+  ],
+  "volumes": [
+   {
+    "name": "pedidos-predicciones",
+    "files": [
+     {
+      "name": "predicciones.csv",
+      "sha256": "4a1942a57b41da2ba19f8cf500d4422d1d5938c275cb0b490b5f622ec89b1d45",
+      "size": 18009,
+      "rows": "4597579b78df2edf0117fa054315de82dd93d3d72df78b13c54a4bb4d014d56c"
+     }
+    ]
+   }
+  ],
+  "secrets": [],
+  "spend_usd": 0,
+  "spend_final": false
+ },
+ "running": [],
+ "leaks": [],
+ "between": {
+  "kernels": {},
+  "runs": {},
+  "apps": {
+   "pedidos-reentreno": "ephemeral (detached)"
+  },
+  "active": [
+   "pedidos-reentreno"
+  ],
+  "ids": [
+   "ap-MuWoOHmf5wnGFNFnC9VpEz"
+  ]
+ }
+}

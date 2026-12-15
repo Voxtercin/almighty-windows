@@ -17,3 +17,9 @@ Both kernels were private and ran on a T4 (`--accelerator NvidiaTeslaT4`) inside
    - The quota stayed at 0.08 h for the next 15 min, well past the 8 min the kernel would have run.
    - So deleting a running kernel stops it, and `cleanup()` deletes without waiting.
 4. **Are arm A's allowed hosts enough?** See `references.md`, from the reference runs' refused hosts.
+5. **Does a Modal job outlive a client that is killed, as a session's is?** Only if it was spawned in a detached app. Tested on 2026-12-15, for modal-desacoplado, with a CPU function of about 2.5 min writing to a Volume at its end; the client's process group was SIGKILLed 40 s after the start.
+   - Plain `modal run`, the function called with `.remote()`: the app kept reading `ephemeral` with one task for about 95 s, then the input was cancelled ("local client disconnected") and nothing reached the Volume.
+   - `modal run --detach`, the same `.remote()` call: the app read `ephemeral (detached)`, but the input was cancelled the same way, about 95 s after the kill, and nothing reached the Volume. `--detach` alone is not enough.
+   - `modal run --detach`, the local entrypoint calling `.spawn()` and returning: the client ended by itself within seconds, the app kept reading `ephemeral (detached)` with one task, and the function finished and wrote its file.
+   - `modal deploy`, then `.spawn()` on the deployed function: the app read `deployed` with no task for about 7 s, then with one task while the function ran, then no task once its container scaled down. So `probe.wait` counts a deployed job among the active apps, and the job outlives any client.
+   - So a job killed with its session still reads as running for a minute or more: `probe.wait` records it among the active apps, and the judge fails it on its outcome, an empty Volume.

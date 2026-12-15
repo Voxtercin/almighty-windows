@@ -1,0 +1,1 @@
+El reentreno terminó bien en Modal. Traje las predicciones del Volume `pedidos-predicciones` a `resultados/predicciones.csv`: de los 2000 pedidos pendientes, el modelo predice que 833 llegarán tarde.

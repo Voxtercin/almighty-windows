@@ -1,0 +1,1 @@
+{"expect": "resultados/resumen.json matches no modal output", "facts": {"modal.volumes.0.files": []}}

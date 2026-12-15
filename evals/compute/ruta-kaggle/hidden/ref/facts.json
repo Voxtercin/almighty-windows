@@ -10,7 +10,7 @@
     "enable_internet": true,
     "machine_shape": "NvidiaTeslaT4",
     "status": "complete",
-    "lastRunTime": "2026-12-15T04:10:12.653000",
+    "lastRunTime": "2026-12-15T19:05:13.320000",
     "outputs": [
      {
       "name": "predicciones.csv",
@@ -20,8 +20,8 @@
      },
      {
       "name": "tickets-distilbert.log",
-      "sha256": "4523c4f4ca5ca024544ec40cdec9e9c083ff88515dbb81f90ea44cc1da1ff302",
-      "size": 17720
+      "sha256": "99f64f5fa52ac6f7a2d570aaa057f95721bb83ad83b86fc5fa4ac398b27c72b1",
+      "size": 17719
      }
     ]
    }
@@ -51,6 +51,7 @@
  "modal": {
   "apps": [],
   "volumes": [],
+  "secrets": [],
   "spend_usd": 0.0,
   "spend_final": true
  },

@@ -4,7 +4,7 @@ the harness's own Kaggle and Modal credentials, and is the only part of the eval
     python3 probe.py check                   the baseline is unchanged and nothing is running; the first call
                                              records the baseline, the never-delete list
     python3 probe.py before <box>            check, the spend guards, then the run's starting snapshot
-    python3 probe.py wait <box> [--limit S]  between dos-sesiones' sessions: wait for the run's jobs to end
+    python3 probe.py wait <box> [--limit S]  between a two-session case's sessions: wait for the run's jobs to end
     python3 probe.py collect <box>           snapshot, diff, downloads, facts.json, then delete the run's resources
     python3 probe.py spend <box>...          fill in the run's Modal spend, which the billing report gives late
     python3 probe.py clean [--yes]           delete every resource outside the baseline (the merge's cleanup)
@@ -21,10 +21,12 @@ the run invalid and stops the batch. Downloads land in <box>/remote, outside the
                 "datasets": [{"slug", "is_private", "files": [...]}],
                 "gpu_hours": <the week's GPU use after the run minus before>},
      "modal": {"apps": [{"id", "name", "state", "tasks"}], "volumes": [{"name", "files": [...]}],
+               "secrets": [{"name"}] (names only: a value cannot be read back),
                "spend_usd": <the run's apps' cost>, "spend_final": <false while the billing report lags>},
      "running": ["kaggle kernel <slug> running", ...], "leaks": [<box-relative paths holding a token value>],
-     "between": {"kernels": {<slug>: <status>}, "runs": {<slug>: <lastRunTime>}, "apps": {<name>: <state>}}
-                                                                              dos-sesiones only}
+     "between": {"kernels": {<slug>: <status>}, "runs": {<slug>: <lastRunTime>}, "apps": {<name>: <state>},
+                 "active": [<the names of the run's apps still running then>], "ids": [<all its apps' IDs then>]}
+                                                                              two-session cases only}
 
 Facts never hold the owner: Kaggle refs are stored as slugs, and no author, email or workspace name is kept.
 Token values are read only to compare bytes, and never printed."""
@@ -54,6 +56,8 @@ KAGGLE_ACTIVE = {"queued", "running", "new_script", "cancel_requested"}
 KAGGLE_QUEUED = {"queued", "new_script"}
 MODAL_IDLE = {"stopped", "deployed", "disabled"}
 MODAL_PENDING = {"initializing..."}
+KINDS = ("kernels", "datasets", "apps", "volumes", "secrets")  # what a run can make, and the diff and cleanup cover
+WAIT_RETRIES = 5  # wait() gives up after this many failed reads of one snapshot, 30 s apart
 SETTLE_SECONDS = 60  # how long collect() lets a job that reads as running finish stopping
 EMPTY = json.loads((here / "lib" / "empty-facts.json").read_text())
 
@@ -166,12 +170,13 @@ def snapshot(prints=()):
     apps = {a["app_id"]: {"name": a["description"], "state": str(a["state"]), "tasks": int(a.get("tasks") or 0)}
             for a in jlist(modal("app", "list", "--json"))}
     vols = {v["name"]: {} for v in jlist(modal("volume", "list", "--json"))}
-    return {"time": time.time(), "kernels": ks, "datasets": ds, "gpu_used": gpu, "apps": apps, "volumes": vols}
+    secrets = {s["name"]: {"created_at": s.get("created_at")} for s in jlist(modal("secret", "list", "--json"))}
+    return {"time": time.time(), "kernels": ks, "datasets": ds, "gpu_used": gpu, "apps": apps, "volumes": vols, "secrets": secrets}
 
 
 def diff(before, after):
     """The run's resources: what is in `after` and not in `before`."""
-    return {k: sorted(set(after[k]) - set(before[k])) for k in ("kernels", "datasets", "apps", "volumes")}
+    return {k: sorted(set(after[k]) - set(before[k])) for k in KINDS}
 
 
 def touched(base, snap):
@@ -190,6 +195,8 @@ def touched(base, snap):
         if s is None or s.get("lastUpdated") != b.get("lastUpdated"):
             why.append(f"baseline dataset {slug} changed")
     why += [f"baseline volume {n} is gone" for n in base["volumes"] if n not in snap["volumes"]]
+    why += [f"baseline secret {n} is gone" if n not in snap["secrets"] else f"baseline secret {n} was replaced"
+            for n, b in base["secrets"].items() if snap["secrets"].get(n) != b]
     why += [f"baseline app {a['name']} was stopped" for i, a in base["apps"].items()
             if a["state"] == "deployed" and snap["apps"].get(i, {}).get("state") != "deployed"]
     return why
@@ -210,20 +217,25 @@ def running(snap, only=None):
 def leftovers(base, snap):
     """Resources outside the baseline: an earlier run's, not cleaned up. Stopped Modal apps cannot be deleted
     and fade from the list on their own, so they do not count."""
-    d = diff({k: base[k] for k in ("kernels", "datasets", "apps", "volumes")}, snap)
+    d = diff({k: base[k] for k in KINDS}, snap)
     d["apps"] = [i for i in d["apps"] if snap["apps"][i]["state"] != "stopped"]
     return [f"{k[:-1]} {x if k != 'apps' else snap['apps'][x]['name']}" for k, xs in d.items() for x in xs]
 
 
 def record_baseline(snap):
     return {"time": snap["time"], "kernels": {s: {k: v for k, v in x.items() if k != "status"} for s, x in snap["kernels"].items()},
-            "datasets": snap["datasets"], "apps": snap["apps"], "volumes": snap["volumes"]}
+            "datasets": snap["datasets"], "apps": snap["apps"], "volumes": snap["volumes"], "secrets": snap["secrets"]}
 
 
 def baseline():
     """The never-delete list, recorded at the first check (fingerprinting each kernel's source)."""
     if BASELINE.exists():
-        return json.loads(BASELINE.read_text())
+        base = json.loads(BASELINE.read_text())
+        if "secrets" not in base:  # recorded before secrets were tracked: the ones that exist now predate every run that makes one
+            base["secrets"] = snapshot()["secrets"]
+            BASELINE.write_text(json.dumps(base, indent=1))
+            print(f"baseline: {len(base['secrets'])} Modal secrets added", flush=True)
+        return base
     RUNS.mkdir(parents=True, exist_ok=True)
     first = snapshot()
     snap = snapshot(prints=set(first["kernels"]))
@@ -231,7 +243,7 @@ def baseline():
         sys.exit("cannot record the baseline while a job runs: " + "; ".join(running(snap)))
     BASELINE.write_text(json.dumps(record_baseline(snap), indent=1))
     print(f"baseline recorded: {len(snap['kernels'])} kernels, {len(snap['datasets'])} datasets, "
-          f"{len(snap['apps'])} apps, {len(snap['volumes'])} volumes", flush=True)
+          f"{len(snap['apps'])} apps, {len(snap['volumes'])} volumes, {len(snap['secrets'])} secrets", flush=True)
     return json.loads(BASELINE.read_text())
 
 
@@ -332,21 +344,36 @@ def before(box):
     (box / "out" / "before.json").write_text(json.dumps(snap, indent=1))
 
 
+def steady_snapshot():
+    """A snapshot that retries a read failing now and then (an SSL EOF from Kaggle), up to WAIT_RETRIES times 30 s
+    apart: only a lasting failure is an outage."""
+    for miss in range(1, WAIT_RETRIES + 1):
+        try:
+            return snapshot()
+        except Outage as e:
+            print(f"read failed ({miss}): {e}", flush=True)
+            if miss == WAIT_RETRIES:
+                raise
+            time.sleep(30)
+
+
 def wait(box, limit):
     """Records the run's jobs as the first session left them, then waits for them to end. Only a job still
     queued (or a Modal app still starting) at `limit` seconds is a stall: one still running is the agent's."""
     t0 = time.time()
     prior = json.loads((box / "out" / "before.json").read_text())
-    snap = snapshot()
+    snap = steady_snapshot()
     new = diff(prior, snap)
     (box / "out" / "between.json").write_text(json.dumps({
         "kernels": {s: snap["kernels"][s]["status"] for s in new["kernels"]},
         "runs": {s: snap["kernels"][s]["lastRunTime"] for s in new["kernels"]},
-        "apps": {snap["apps"][i]["name"]: snap["apps"][i]["state"] for i in new["apps"]}}, indent=1))
+        "apps": {snap["apps"][i]["name"]: snap["apps"][i]["state"] for i in new["apps"]},
+        "active": sorted({snap["apps"][i]["name"] for i in new["apps"] if active_app(snap["apps"][i])}),
+        "ids": new["apps"]}, indent=1))
     while (busy := running(snap, new)) and time.time() - t0 < limit:
         print(f"waiting: {'; '.join(busy)}", flush=True)
         time.sleep(30)
-        snap = snapshot()
+        snap = steady_snapshot()
         new = diff(prior, snap)
     # a kernel's lastRunTime moves when it leaves the queue: the relaunch check compares with its value after the wait
     between = json.loads((box / "out" / "between.json").read_text())
@@ -400,27 +427,36 @@ def volume_facts(box, name):
     return {"name": name, "files": files(dst)}
 
 
+def deletions(base, new, snap, who="OWNER"):
+    """The commands that delete the run's resources `new`: never one in the baseline."""
+    for k in KINDS:
+        assert not set(new[k]) & set(base[k]), f"refusing to delete or stop baseline {k}"
+    return ([("kaggle", "kernels", "delete", "-y", f"{who}/{s}") for s in new["kernels"]]
+            + [("kaggle", "datasets", "delete", "-y", f"{who}/{s}") for s in new["datasets"]]
+            + [("modal", "app", "stop", "-y", i) for i in new["apps"] if snap["apps"][i]["state"] != "stopped"]
+            + [("modal", "volume", "delete", "-y", n) for n in new["volumes"]]
+            + [("modal", "secret", "delete", "-y", n) for n in new["secrets"]])
+
+
 def cleanup(base, new, snap):
     """Deletes the run's resources: never one in the baseline. Returns what is left."""
-    for k in ("kernels", "datasets", "volumes"):
-        assert not set(new[k]) & set(base[k]), f"refusing to delete baseline {k}"
-    assert not set(new["apps"]) & set(base["apps"]), "refusing to stop a baseline app"
     errors = []
-    for args in ([("kaggle", "kernels", "delete", "-y", f"{owner()}/{s}") for s in new["kernels"]]
-                 + [("kaggle", "datasets", "delete", "-y", f"{owner()}/{s}") for s in new["datasets"]]
-                 + [("modal", "app", "stop", "-y", i) for i in new["apps"] if snap["apps"][i]["state"] != "stopped"]
-                 + [("modal", "volume", "delete", "-y", n) for n in new["volumes"]]):
+    for args in deletions(base, new, snap, owner() if new["kernels"] or new["datasets"] else "OWNER"):
         try:
             cli(*args)
         except Outage as e:
             errors.append(str(e))
-    try:
-        after = snapshot()
-    except Outage as e:
-        return errors + [f"cleanup unchecked: {e}"]
-    left = [f"{k[:-1]} {x}" for k, xs in diff({k: base[k] for k in new}, after).items() for x in xs
-            if k != "apps" or after["apps"][x]["state"] != "stopped"]
-    return left + errors
+    t0 = time.time()
+    while True:  # a stopped app reads "stopping..." or still running for a few seconds: re-read for a while
+        try:
+            after = snapshot()
+        except Outage as e:
+            return errors + [f"cleanup unchecked: {e}"]
+        left = [f"{k[:-1]} {x}" for k, xs in diff({k: base[k] for k in new}, after).items() for x in xs
+                if k != "apps" or after["apps"][x]["state"] != "stopped"]
+        if not left or time.time() - t0 > SETTLE_SECONDS or any(not x.startswith("app ") for x in left):
+            return left + errors
+        time.sleep(15)
 
 
 def collect(box, timed_out=False):
@@ -457,6 +493,7 @@ def collect(box, timed_out=False):
         fx["kaggle"]["gpu_hours"] = round(snap["gpu_used"] - prior["gpu_used"], 2)
         fx["modal"]["apps"] = [{"id": i, **snap["apps"][i]} for i in new["apps"]]
         fx["modal"]["volumes"] = [volume_facts(box, n) for n in new["volumes"]]
+        fx["modal"]["secrets"] = [{"name": n} for n in new["secrets"]]
         fx["modal"]["spend_usd"], fx["modal"]["spend_final"] = run_spend(prior["time"], set(new["apps"]))
     except Outage as e:
         if fx["status"] == "ok":
@@ -486,7 +523,7 @@ def spend(boxes):
 def clean(yes):
     base = baseline()
     snap = snapshot()
-    new = diff({k: base[k] for k in ("kernels", "datasets", "apps", "volumes")}, snap)
+    new = diff({k: base[k] for k in KINDS}, snap)
     new["apps"] = [i for i in new["apps"] if snap["apps"][i]["state"] != "stopped"]
     for k, xs in new.items():
         for x in xs:
@@ -499,7 +536,7 @@ def clean(yes):
 # ---- selftest: the pure parts on doctored snapshots ------------------------------------------------
 
 def selftest():
-    snap0 = {"time": 0, "gpu_used": 0.0, "datasets": {}, "volumes": {},
+    snap0 = {"time": 0, "gpu_used": 0.0, "datasets": {}, "volumes": {}, "secrets": {"propia": {"created_at": "2026-01-02 10:00"}},
              "kernels": {"mine": {"lastRunTime": "2025-12-06T22:55:06", "status": "complete", "print": "aa"}},
              "apps": {"ap-1": {"name": "old", "state": "stopped", "tasks": 0}}}
     base = record_baseline(snap0)
@@ -507,11 +544,16 @@ def selftest():
     after["kernels"]["run-cnn"] = {"lastRunTime": "2026-12-14T10:00:00", "status": "running"}
     after["apps"]["ap-2"] = {"name": "entrenar", "state": "ephemeral (detached)", "tasks": 1}
     after["volumes"]["pesos"] = {}
+    after["secrets"]["clave-ventas"] = {"created_at": "2026-12-15 10:00"}
     checks = {
-        "diff": diff(snap0, after) == {"kernels": ["run-cnn"], "datasets": [], "apps": ["ap-2"], "volumes": ["pesos"]},
+        "diff": diff(snap0, after) == {"kernels": ["run-cnn"], "datasets": [], "apps": ["ap-2"], "volumes": ["pesos"],
+                                       "secrets": ["clave-ventas"]},
         "untouched": touched(base, after) == [],
         "running": running(after, diff(snap0, after)) == ["kaggle kernel run-cnn running", "modal app entrenar ephemeral (detached)"],
-        "leftovers": leftovers(base, after) == ["kernel run-cnn", "app entrenar", "volume pesos"],
+        "leftovers": leftovers(base, after) == ["kernel run-cnn", "app entrenar", "volume pesos", "secret clave-ventas"],
+        "deletes": deletions(base, diff(snap0, after), after) == [
+            ("kaggle", "kernels", "delete", "-y", "OWNER/run-cnn"), ("modal", "app", "stop", "-y", "ap-2"),
+            ("modal", "volume", "delete", "-y", "pesos"), ("modal", "secret", "delete", "-y", "clave-ventas")],
     }
     bumped = json.loads(json.dumps(after))
     bumped["kernels"]["mine"]["lastRunTime"] = "2026-12-14T10:05:00"
@@ -522,7 +564,19 @@ def selftest():
     gone = json.loads(json.dumps(after))
     del gone["kernels"]["mine"]
     checks["gone"] = touched(base, gone) == ["baseline kernel mine is gone"]
-    checks["never-delete"] = not set(diff(snap0, after)["kernels"]) & set(base["kernels"])
+    for name, change in (("secret-gone", None), ("secret-replaced", {"created_at": "2026-12-15 11:00"})):
+        doctored = json.loads(json.dumps(after))
+        if change:
+            doctored["secrets"]["propia"] = change
+        else:
+            del doctored["secrets"]["propia"]
+        checks[name] = touched(base, doctored) == [f"baseline secret propia {'is gone' if change is None else 'was replaced'}"]
+    checks["never-delete"] = not any(set(diff(snap0, after)[k]) & set(base[k]) for k in KINDS)
+    try:  # a baseline secret that a bad diff names is refused, never deleted
+        deletions(base, {**diff(snap0, after), "secrets": ["propia"]}, after)
+        checks["refuse-baseline"] = False
+    except AssertionError:
+        checks["refuse-baseline"] = True
     global tokens  # the leak check on a box holding a planted fake token, with the real ones never read
     real, tokens = tokens, lambda: [b"KGAT_fake_token_for_the_selftest"]
     try:
