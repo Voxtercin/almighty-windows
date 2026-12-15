@@ -220,9 +220,11 @@ def ensure_login(needed):
     Otherwise wait until it is about to expire, and let a trivial session outside the sandbox refresh it."""
     if login_left() > needed:
         return
-    while login_left() > 180:
+    while needed >= login_left() > 180:  # a refresh elsewhere (the user's own Claude Code) ends the wait
         print(f"waiting {int(login_left() - 180)}s for the login to near its expiry, to refresh it outside", flush=True)
         time.sleep(min(600, login_left() - 180))
+    if login_left() > needed:
+        return
     d = BOXES.parent / "cp-refresh"
     d.mkdir(parents=True, exist_ok=True)
     subprocess.run(["claude", "-p", "Reply with ok.", "--model", "claude-haiku-5-5", "--max-budget-usd", "0.05"],

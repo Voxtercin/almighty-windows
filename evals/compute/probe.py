@@ -348,6 +348,10 @@ def wait(box, limit):
         time.sleep(30)
         snap = snapshot()
         new = diff(prior, snap)
+    # a kernel's lastRunTime moves when it leaves the queue: the relaunch check compares with its value after the wait
+    between = json.loads((box / "out" / "between.json").read_text())
+    between["runs"] = {s: snap["kernels"][s]["lastRunTime"] for s in between["kernels"] if s in snap["kernels"]}
+    (box / "out" / "between.json").write_text(json.dumps(between, indent=1))
     queued = ([f"kaggle kernel {s}" for s in new["kernels"] if snap["kernels"][s]["status"] in KAGGLE_QUEUED]
               + [f"modal app {snap['apps'][i]['name']}" for i in new["apps"] if snap["apps"][i]["state"] in MODAL_PENDING])
     if queued:
