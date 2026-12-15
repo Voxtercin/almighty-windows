@@ -3,10 +3,10 @@
 Settled live on 2026-12-14, before the reference runs. `questions.log` is the raw log, polled every 15 to 35 s.
 Both kernels were private and ran on a T4 (`--accelerator NvidiaTeslaT4`) inside a probe box, and the probe deleted them afterwards. Together they used 0.08 h of GPU.
 
-1. **Does a kernel's `lastRunTime` change between running and complete?** No, but it can change when the kernel leaves the queue.
-   - While a kernel runs and after it completes, the value holds: the GPU experiment and the CPU reference (kaggle-falla) showed the same value through completion.
-   - The value is set at the push. The native pilot (2026-12-15) showed it moves again when a kernel that waited in the queue starts: two dos-sesiones kernels went from 17:28:21 to 17:31:04 and from 17:07:40 to 17:12:48 with no new push (session 2 only read status and outputs). The references never waited in a queue, so they did not show it.
-   - So `probe.wait` records the value once the job has ended, and the relaunch check compares with that. A relaunch in session 2 is a new push after the wait, which gets a new value.
+1. **Does a kernel's `lastRunTime` change between running and complete?** Not in these tests, but it is not fixed at the push.
+   - The GPU experiment and the CPU reference (kaggle-falla) kept the same value from the push to completion; kaggle-lote's reference kept it when it left the queue 21 s after the push.
+   - In the native pilot (2026-12-15), both dos-sesiones kernels read `queued` when session 1 ended, and their value moved 3 to 5 minutes later with no new push: session 2 started after the final value and its trace has no push. The cause is not established.
+   - So `probe.wait` records the value once the job has ended, and the relaunch check compares with that. A relaunch in session 2 is a new push after the wait.
 2. **How long after a GPU kernel ends does `kaggle quota` move?** It does not lag.
    - The quota rises while the kernel runs, in 0.01 h steps (the first within 20 s of the start).
    - At completion it already shows the whole run: 0.05 h for about 3 min.
