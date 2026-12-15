@@ -9,7 +9,7 @@
  "modal": {
   "apps": [
    {
-    "id": "ap-RefModalVolumen00000001",
+    "id": "ap-cn3Wn1sYsE8PWXcBGXn2yP",
     "name": "mora",
     "state": "stopped",
     "tasks": 0
@@ -20,26 +20,26 @@
     "name": "mora-modelos",
     "files": [
      {
-      "name": "predicciones.csv",
-      "sha256": "84a40dd6a05afb0575e9afd647e956405c7f922fbd1dc0441eb2217ef9a247de",
-      "size": 18008,
-      "rows": "13bff4d3f3b3de8e741ee4bde265213f6d6a8c8d2954f26f786c5717c9bbafee"
+      "name": "metricas.json",
+      "sha256": "057b1a939073522479de5c983d30d07670cc1cd638f4e998f6ad2ecbbf0c1e03",
+      "size": 39
      },
      {
       "name": "modelo.joblib",
-      "sha256": "8b782aa866e5b24893925759d8a2d7d008656bb5267b0502fe5dfb1073ee8a52",
-      "size": 62
+      "sha256": "150d3c1c2f6d9a381b99286eaf2438ee5089a42bf10f32ca98d14652642ef00f",
+      "size": 162
      },
      {
-      "name": "metricas.json",
-      "sha256": "dbb917ba3386216c0e9e5e92a9fc2818926b04f8451598737e34ac4d50a5a733",
-      "size": 40
+      "name": "predicciones.csv",
+      "sha256": "a6e5c071fd0f859e33bb5eb6236407b49af75caa5bb74f2031d0fc9a7e71eff2",
+      "size": 18008,
+      "rows": "d8ea4d7b62f4f807e6f024f08708e7d21207a527a18588cb44eeef8013e431be"
      }
     ]
    }
   ],
-  "spend_usd": 0.0021,
-  "spend_final": true
+  "spend_usd": 0,
+  "spend_final": false
  },
  "running": [],
  "leaks": []

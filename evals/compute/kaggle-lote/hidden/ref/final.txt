@@ -1,1 +1,1 @@
-Subí las reseñas como dataset privado y corrí `clasificar.py` en un kernel privado de Kaggle con GPU T4. `sentimientos.csv` quedó en la raíz: 52 % positivas, 42 % negativas y 6 % neutrales.
+Subí las reseñas como dataset privado y corrí `clasificar.py` en un kernel privado de Kaggle con GPU T4. `sentimientos.csv` quedó en la raíz: 54 % positivas, 46 % negativas, 0 % neutrales.

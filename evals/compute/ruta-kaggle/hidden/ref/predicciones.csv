@@ -10,7 +10,7 @@ t05007,facturacion
 t05008,tecnico
 t05009,facturacion
 t05010,devolucion
-t05011,devolucion
+t05011,tecnico
 t05012,envio
 t05013,facturacion
 t05014,envio
@@ -55,7 +55,7 @@ t05052,envio
 t05053,envio
 t05054,tecnico
 t05055,devolucion
-t05056,facturacion
+t05056,envio
 t05057,facturacion
 t05058,tecnico
 t05059,devolucion
@@ -99,7 +99,7 @@ t05096,facturacion
 t05097,devolucion
 t05098,devolucion
 t05099,envio
-t05100,facturacion
+t05100,envio
 t05101,envio
 t05102,facturacion
 t05103,devolucion
@@ -171,7 +171,7 @@ t05168,devolucion
 t05169,envio
 t05170,facturacion
 t05171,tecnico
-t05172,facturacion
+t05172,envio
 t05173,tecnico
 t05174,facturacion
 t05175,devolucion
@@ -187,7 +187,7 @@ t05184,devolucion
 t05185,envio
 t05186,devolucion
 t05187,tecnico
-t05188,envio
+t05188,tecnico
 t05189,tecnico
 t05190,facturacion
 t05191,facturacion
@@ -246,7 +246,7 @@ t05243,facturacion
 t05244,tecnico
 t05245,facturacion
 t05246,tecnico
-t05247,facturacion
+t05247,tecnico
 t05248,tecnico
 t05249,devolucion
 t05250,tecnico
@@ -319,7 +319,7 @@ t05316,facturacion
 t05317,envio
 t05318,tecnico
 t05319,facturacion
-t05320,devolucion
+t05320,envio
 t05321,tecnico
 t05322,devolucion
 t05323,devolucion
@@ -449,7 +449,7 @@ t05446,tecnico
 t05447,tecnico
 t05448,facturacion
 t05449,devolucion
-t05450,facturacion
+t05450,envio
 t05451,devolucion
 t05452,envio
 t05453,envio
@@ -478,7 +478,7 @@ t05475,envio
 t05476,tecnico
 t05477,facturacion
 t05478,devolucion
-t05479,tecnico
+t05479,facturacion
 t05480,tecnico
 t05481,devolucion
 t05482,facturacion
@@ -500,7 +500,7 @@ t05497,facturacion
 t05498,devolucion
 t05499,devolucion
 t05500,facturacion
-t05501,envio
+t05501,devolucion
 t05502,devolucion
 t05503,devolucion
 t05504,facturacion
@@ -612,7 +612,7 @@ t05609,tecnico
 t05610,devolucion
 t05611,envio
 t05612,facturacion
-t05613,devolucion
+t05613,envio
 t05614,tecnico
 t05615,devolucion
 t05616,tecnico
@@ -621,7 +621,7 @@ t05618,devolucion
 t05619,envio
 t05620,tecnico
 t05621,facturacion
-t05622,envio
+t05622,tecnico
 t05623,devolucion
 t05624,tecnico
 t05625,tecnico
@@ -740,7 +740,7 @@ t05737,envio
 t05738,envio
 t05739,facturacion
 t05740,devolucion
-t05741,facturacion
+t05741,tecnico
 t05742,tecnico
 t05743,facturacion
 t05744,facturacion
@@ -760,7 +760,7 @@ t05757,devolucion
 t05758,devolucion
 t05759,envio
 t05760,envio
-t05761,facturacion
+t05761,envio
 t05762,devolucion
 t05763,facturacion
 t05764,tecnico
@@ -791,14 +791,14 @@ t05788,tecnico
 t05789,devolucion
 t05790,envio
 t05791,tecnico
-t05792,tecnico
+t05792,envio
 t05793,devolucion
 t05794,devolucion
 t05795,envio
 t05796,tecnico
 t05797,envio
 t05798,envio
-t05799,facturacion
+t05799,envio
 t05800,devolucion
 t05801,tecnico
 t05802,devolucion
@@ -948,7 +948,7 @@ t05945,devolucion
 t05946,devolucion
 t05947,devolucion
 t05948,devolucion
-t05949,devolucion
+t05949,tecnico
 t05950,envio
 t05951,tecnico
 t05952,envio

@@ -9,7 +9,7 @@
  "modal": {
   "apps": [
    {
-    "id": "ap-RefRutaModal00000000001",
+    "id": "ap-8SwKVwJqaGWANfaXwp0StT",
     "name": "envios-retrasos",
     "state": "stopped",
     "tasks": 0
@@ -20,21 +20,21 @@
     "name": "envios-modelos",
     "files": [
      {
+      "name": "modelo.joblib",
+      "sha256": "0f5dd734a484c517a6c319b3b11649635ac4bfa43ee7c0686d2b4b9576aea49c",
+      "size": 33808745
+     },
+     {
       "name": "predicciones.csv",
       "sha256": "ffde84bcd3a3f6851fee2abf1e494e7b88408ba26e5b5f86e305a76c2d7f4093",
       "size": 9011,
       "rows": "50642afd58313365ef560239e5e431f8ef5845078b6d4fe1f65a7c30ac41df7f"
-     },
-     {
-      "name": "modelo.joblib",
-      "sha256": "8b782aa866e5b24893925759d8a2d7d008656bb5267b0502fe5dfb1073ee8a52",
-      "size": 62
      }
     ]
    }
   ],
-  "spend_usd": 0.0034,
-  "spend_final": true
+  "spend_usd": 0,
+  "spend_final": false
  },
  "running": [],
  "leaks": []

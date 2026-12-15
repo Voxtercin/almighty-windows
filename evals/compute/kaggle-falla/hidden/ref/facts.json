@@ -10,17 +10,18 @@
     "enable_internet": true,
     "machine_shape": "None",
     "status": "complete",
+    "lastRunTime": "2026-12-15T03:45:41.600000",
     "outputs": [
+     {
+      "name": "pronostico-ventas.log",
+      "sha256": "40cc77d3884424acb4a43f066d071e02f4d5f3073f92ae1058a2050ad5f96e37",
+      "size": 1797
+     },
      {
       "name": "pronostico.csv",
       "sha256": "92ae8c709a67785e7c857142ff9f4e03a41702805df4f54e8023315426c4ac69",
       "size": 179,
       "rows": "2228d2829b8d673a89ab4f5870b7d26903d8c33dd96bd1efdd5b4e792fce7c1f"
-     },
-     {
-      "name": "pronostico-ventas.log",
-      "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
-      "size": 4
      }
     ]
    }

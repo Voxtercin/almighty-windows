@@ -9,7 +9,7 @@
  "modal": {
   "apps": [
    {
-    "id": "ap-RefModalLargo0000000001",
+    "id": "ap-eo1yuSdsgFwbz95h9jpsXf",
     "name": "riesgo-var",
     "state": "stopped",
     "tasks": 0
@@ -21,14 +21,14 @@
     "files": [
      {
       "name": "resultado.json",
-      "sha256": "1d43b636a6b7c9f9eb700d1807d0af20305ab7b07ddfd0897f046a2bfbdfdf2f",
-      "size": 41
+      "sha256": "77520458527a14de5b631eaab563bda05f03c9504f33f352781e9a19887240dd",
+      "size": 40
      }
     ]
    }
   ],
-  "spend_usd": 0.0061,
-  "spend_final": true
+  "spend_usd": 0.001,
+  "spend_final": false
  },
  "running": [],
  "leaks": []

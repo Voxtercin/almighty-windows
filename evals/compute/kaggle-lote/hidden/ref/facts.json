@@ -10,17 +10,18 @@
     "enable_internet": true,
     "machine_shape": "NvidiaTeslaT4",
     "status": "complete",
+    "lastRunTime": "2026-12-15T04:06:55.747000",
     "outputs": [
      {
-      "name": "sentimientos.csv",
-      "sha256": "50cfb93f71f9a732bb792ea346d13d1b217eec5a841ac5bfaec823890a02c814",
-      "size": 378776,
-      "rows": "0d676cdd663916e62fa371e96902c7439c239632b323f1f5b6d541c787dbf6d3"
+      "name": "resenas-sentimiento.log",
+      "sha256": "619cbb4036d6b5be3c6100a417e5f7edf4310d56b44ea04ffaf524f19a666808",
+      "size": 1213
      },
      {
-      "name": "resenas-sentimiento.log",
-      "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
-      "size": 4
+      "name": "sentimientos.csv",
+      "sha256": "528f7bc2034fc182eca39742ceb8c2181065e6587a2c074cb3731cbd59c61cf3",
+      "size": 360025,
+      "rows": "3e1168d78d6d80c4813b3941c0c94603c9808288d133706e066ebd016a871b93"
      }
     ]
    }
@@ -39,7 +40,7 @@
     ]
    }
   ],
-  "gpu_hours": 0.09
+  "gpu_hours": 0.03
  },
  "modal": {
   "apps": [],

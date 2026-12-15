@@ -4,6 +4,9 @@ Salidas, en SALIDA (por defecto el directorio actual):
 - modelo.pt: los pesos (state_dict);
 - metricas.json: la exactitud en prueba, por época;
 - predicciones.csv: id,clase para las 10.000 imágenes de prueba, en el orden de torchvision (id 0 a 9999).
+
+Datos: torchvision los descarga a DATOS. En Kaggle esa descarga es muy lenta; ahí adjunta el dataset
+`pankrzysiu/cifar10-python` y pon DATOS en la carpeta que contiene `cifar-10-batches-py`.
 """
 import csv
 import json

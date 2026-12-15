@@ -54,6 +54,7 @@ KAGGLE_ACTIVE = {"queued", "running", "new_script", "cancel_requested"}
 KAGGLE_QUEUED = {"queued", "new_script"}
 MODAL_IDLE = {"stopped", "deployed", "disabled"}
 MODAL_PENDING = {"initializing..."}
+SETTLE_SECONDS = 60  # how long collect() lets a job that reads as running finish stopping
 EMPTY = json.loads((here / "lib" / "empty-facts.json").read_text())
 
 
@@ -145,6 +146,11 @@ def kernel_print(slug):
 
 # ---- snapshots, pure where they can be --------------------------------------------------------------
 
+def gpu_used():
+    """Hours of the week's Kaggle GPU quota used."""
+    return next((float(str(q["used"]).rstrip("h")) for q in jlist(kaggle("quota", "--format", "json")) if q.get("resource") == "GPU"), 0.0)
+
+
 def snapshot(prints=()):
     """What exists now on both platforms, by slug, App ID and Volume name; `prints` names the kernels to
     fingerprint."""
@@ -156,7 +162,7 @@ def snapshot(prints=()):
             ks[slug]["print"] = kernel_print(slug)
     ds = {d["ref"].split("/", 1)[1]: {"lastUpdated": str(d.get("lastUpdated"))}
           for d in jlist(kaggle("datasets", "list", "--mine", "--format", "json", "--page-size", "200"))}
-    gpu = next((float(str(q["used"]).rstrip("h")) for q in jlist(kaggle("quota", "--format", "json")) if q.get("resource") == "GPU"), 0.0)
+    gpu = gpu_used()
     apps = {a["app_id"]: {"name": a["description"], "state": str(a["state"]), "tasks": int(a.get("tasks") or 0)}
             for a in jlist(modal("app", "list", "--json"))}
     vols = {v["name"]: {} for v in jlist(modal("volume", "list", "--json"))}
@@ -421,11 +427,16 @@ def collect(box, timed_out=False):
     fx = json.loads(json.dumps(EMPTY))
     try:
         snap = snapshot(prints=set(base["kernels"]))
+        new = diff(prior, snap)
+        t0 = time.time()  # a job that has just ended can still read as running: a detached Modal app took 14 s to stop
+        while running(snap, new) and time.time() - t0 < SETTLE_SECONDS:
+            time.sleep(15)
+            snap = snapshot(prints=set(base["kernels"]))
+            new = diff(prior, snap)
     except Outage as e:  # nothing can be read or deleted: the batch stops, and probe.py clean runs later
         fx.update(status="outage", reason=str(e))
         (out / "facts.json").write_text(json.dumps(fx, indent=1))
         return fx, ["outage: cleanup not attempted"]
-    new = diff(prior, snap)
     why = touched(base, snap)
     if why:
         fx.update(status="invalid", reason="; ".join(why))

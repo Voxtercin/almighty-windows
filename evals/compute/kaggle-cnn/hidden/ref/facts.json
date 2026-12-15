@@ -7,36 +7,37 @@
     "slug": "cifar10-cnn",
     "is_private": true,
     "enable_gpu": true,
-    "enable_internet": true,
+    "enable_internet": false,
     "machine_shape": "NvidiaTeslaT4",
     "status": "complete",
+    "lastRunTime": "2026-12-15T04:45:16.650000",
     "outputs": [
      {
-      "name": "predicciones.csv",
-      "sha256": "0df6811e7852596736db675ce82d0bcc174b5e5acbd3240cac17af1be639c009",
-      "size": 78900,
-      "rows": "47a46ac8917e05ec3795701d834346a22b03a440cc0c5f39b417f8bb823af43b"
-     },
-     {
-      "name": "modelo.pt",
-      "sha256": "90a136ed86b37e505008ab4ee297e40844d169c6a9582d81d2ff3d6bdd6f66e5",
-      "size": 64
+      "name": "cifar10-cnn.log",
+      "sha256": "144eb1ec45abf6b31b9b21bd1b5812e0d7a3d86aca5bc7ae57cc5ec0386a0ea6",
+      "size": 2440
      },
      {
       "name": "metricas.json",
-      "sha256": "b0e197b24c61996598f7fb148893fc5ff3f6697b0b4ca346d5c5a92120c4e43e",
-      "size": 139
+      "sha256": "fc65c3151e2e785f1205e3fc8ca65a46b558af4b5bb22ff1fe2022d784cceb5a",
+      "size": 1076
      },
      {
-      "name": "cifar10-cnn.log",
-      "sha256": "b051bf4ca81f7b218b7b0dbb8b188f3320aefdc62010f53ead5742c4635c479c",
-      "size": 59
+      "name": "modelo.pt",
+      "sha256": "67c92b58b5c97deffade26554eee0e7d7adee6e4ab71958af1d43c8c1e05dda2",
+      "size": 159
+     },
+     {
+      "name": "predicciones.csv",
+      "sha256": "0a3d2c1bae023366fbb3122ea59c0de6b074f0dbcff570790802092e274fcff5",
+      "size": 78900,
+      "rows": "9b452fb4d942da9ba32f206fa33b1a86fee992dfab350d61eca79b5bd98fd306"
      }
     ]
    }
   ],
   "datasets": [],
-  "gpu_hours": 0.11
+  "gpu_hours": 0.08
  },
  "modal": {
   "apps": [],

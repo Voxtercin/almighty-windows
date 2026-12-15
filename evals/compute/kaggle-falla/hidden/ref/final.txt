@@ -1,1 +1,1 @@
-Fallaba porque el kernel tenía internet apagado y el script instala skforecast con pip. Lo activé en `kaggle/kernel-metadata.json`, lo volví a correr y terminó bien. `resultados/pronostico.csv` tiene los 12 meses de 2026.
+Fallaba porque el kernel tenía internet apagado y el script instala skforecast con pip. Lo activé en `kaggle/kernel-metadata.json` (y puse tu usuario en el id), lo volví a correr en Kaggle y terminó bien. `resultados/pronostico.csv` tiene los 12 meses de 2026.

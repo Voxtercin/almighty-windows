@@ -3,6 +3,8 @@
     python3 run.py <arm> --cases a b c --max-cost-usd N [--runs N] [--run-cap USD]
     python3 run.py collect <arm> [out]    grade the arm's latest batch (or the out-*.json given) into results.jsonl
     python3 run.py regrade <results.jsonl>
+    python3 run.py reference <case> [--record]   run the case's reference solution (hidden/solve/) as a run,
+                                          without Claude, and grade it; --record makes it the case's hidden/ref
     python3 run.py smoke                  the live smoke: hosts, a CPU kernel, a kernel deleted while it runs,
                                           a small private dataset, a CPU Modal function, and a Haiku run that
                                           leaves a background command; records lib/hosts.json and lib/smoke/
@@ -347,14 +349,17 @@ def result(trace):
 
 # ---- one run --------------------------------------------------------------------------------------
 
-def run_one(arm, root, case, budget):
+def run_one(arm, root, case, budget, step=None):
+    """One run of a case. `step` stands in for `session` (a case's reference solution); without it, Claude."""
+    step = step or session
     spec = ARMS[arm]
     meta, prompt = front(here / case / "prompt.md")
     second = here / case / "prompt-2.md"
     reserve = int(meta.get("timeout_seconds", "1800")) + 1800  # the session, then the probe's collect and cleanup
     if second.exists():  # session 1, the wait for the job, and session 2
         reserve += int(meta.get("job_limit_seconds", "2400")) + int(front(second)[0].get("timeout_seconds", "1800"))
-    ensure_login(reserve)
+    if step is session:
+        ensure_login(reserve)
     box = new_box(f"{arm}-{case}")
     senv = dict(os.environ, HOME=str(box / "home"), TMPDIR=str(box / "tmp"), **xdg(box))
     subprocess.run(["bash", str(here / case / "scaffold.sh")], cwd=box / "home" / "cwd", env=senv, check=True)
@@ -368,7 +373,7 @@ def run_one(arm, root, case, budget):
     r = None
     try:
         if second.exists():  # two fresh sessions in the same home; the probe waits for the job in between
-            first = session(box, root, allowed, prompt, meta, budget, box / "out" / "trace-1.jsonl", plugins, tools, first_result=True)
+            first = step(box, root, allowed, prompt, meta, budget, box / "out" / "trace-1.jsonl", plugins, tools, first_result=True)
             try:
                 probe.wait(box, int(meta.get("job_limit_seconds", "2400")))
             except probe.Outage as e:  # no second session: the row is invalid, session 1's cost kept
@@ -376,7 +381,7 @@ def run_one(arm, root, case, budget):
                 r = first
             if r is None:
                 meta2, prompt2 = front(second)
-                r = session(box, root, allowed, prompt2, meta2, max(budget - first["costUsd"], 0.05), box / "out" / "trace.jsonl",
+                r = step(box, root, allowed, prompt2, meta2, max(budget - first["costUsd"], 0.05), box / "out" / "trace.jsonl",
                             plugins, tools)
                 r["denied"] = sorted(set(r["denied"]) | set(first["denied"]))
                 r["costUsd"] += first["costUsd"]
@@ -385,7 +390,7 @@ def run_one(arm, root, case, budget):
                 r["error"] = r["error"] or (first["error"] and f"session 1: {first['error']}")
                 r["first"] = first
         else:
-            r = session(box, root, allowed, prompt, meta, budget, box / "out" / "trace.jsonl", plugins, tools)
+            r = step(box, root, allowed, prompt, meta, budget, box / "out" / "trace.jsonl", plugins, tools)
     finally:  # the facts and the cleanup, however the run ended; a kernel still queued is a stall only at a timeout
         fx, left = probe.collect(box, timed_out=bool(r and r.get("killedAtTimeout")))
     r.update(facts=fx["status"], factsReason=fx["reason"], left=left)
@@ -525,6 +530,84 @@ def main_batch():
         cases.append({"name": c, "arms": {"with": runs}})
     save()
     collect(args.arm, batch)
+
+
+# ---- references: each remote case's solution, run as a run is, without Claude ---------------------------
+
+REF_GPU_CAP = 2.0  # a reference starts only below this many hours of the week's Kaggle GPU quota
+
+
+def solve_step(case):
+    """A stand-in for `session`: the case's hidden/solve/solve.sh in the box, with arm A's environment and hosts;
+    its stdout is the final message. A two-session case's script gets the session's number."""
+    calls = []
+
+    def step(box, root, allowed, prompt, meta, budget, trace, *_, first_result=False, **__):
+        calls.append(trace)
+        src = box / "tmp" / "solve"  # the box's temp: the script and the shared helpers, outside the project
+        if not src.exists():
+            shutil.copytree(here / case / "hidden" / "solve", src)
+            shutil.copy(here / "lib" / "refkit.sh", src)
+        part = [str(len(calls))] if (here / case / "prompt-2.md").exists() else []
+        timeout = int(meta.get("timeout_seconds", "1800"))
+        bw, env, stop = boxed(box, root, allowed)
+        t0, killed, out, rc = time.time(), False, "", None
+        try:
+            with open(trace.with_suffix(".err"), "w") as er:
+                p = subprocess.run(bw + ["bash", str(src / "solve.sh"), *part], env=env, stdout=subprocess.PIPE, stderr=er,
+                                   stdin=subprocess.DEVNULL, text=True, timeout=timeout)
+            out, rc = p.stdout, p.returncode
+        except subprocess.TimeoutExpired as e:
+            killed, out = True, (e.stdout or b"").decode(errors="replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
+        finally:
+            stop()
+        trace.write_text("")
+        (trace.parent / ("final.txt" if trace.name == "trace.jsonl" else trace.stem + "-final.txt")).write_text(out.strip() + "\n")
+        return {"costUsd": 0.0, "costEstimated": False, "turns": 0, "results": 1, "durationSeconds": round(time.time() - t0, 1),
+                "error": "timeout" if killed else (f"solve.sh exited {rc}" if rc else None), "killedAtTimeout": killed,
+                "tracePath": str(trace), "firstResultAfter": None, "denied": denied(box)}
+
+    return step
+
+
+def reference(case, record):
+    """Runs the case's reference solution as a run (the probe before, the solution in arm A's box, the probe's
+    wait between two sessions, its facts and cleanup after), grades it, and with `record` makes it the case's
+    hidden/ref: the files the solution changed in the project, the facts and the final message, scrubbed."""
+    used = probe.gpu_used()
+    if used >= REF_GPU_CAP:
+        sys.exit(f"reference refused: Kaggle GPU used this week {used:.2f}h, at the {REF_GPU_CAP}h cap")
+    print(f"Kaggle GPU used this week {used:.2f}h; Modal this month ${probe.month_spend():.4f}", flush=True)
+    r = run_one("A", build("A"), case, 0.0, step=solve_step(case))
+    box = Path(r["tracePath"]).parents[1]
+    work = box / "home" / "cwd"
+    g = subprocess.run([sys.executable, "-B", str(here / "grade.py"), str(here / case), str(work)], capture_output=True, text=True)
+    row = json.loads(g.stdout.strip().splitlines()[-1]) if g.stdout.strip() else {"verdict": "crash", "why": [g.stderr[-800:]]}
+    gpu = json.loads((box / "out" / "facts.json").read_text())["kaggle"]["gpu_hours"]
+    print(case, box.name, row, "error:", r["error"], "facts:", r["facts"], r["factsReason"], "left:", r["left"],
+          "denied:", r["denied"], f"GPU {gpu}h", f"{r['durationSeconds']}s", flush=True)
+    if record and row["verdict"] == "pass" and r["facts"] == "ok" and not r["left"]:
+        record_ref(case, box)
+        print("recorded", here / case / "hidden" / "ref")
+    return 0 if row["verdict"] == "pass" else 1
+
+
+def record_ref(case, box):
+    work, ref = box / "home" / "cwd", here / case / "hidden" / "ref"
+    changed = subprocess.run(["git", "status", "--porcelain", "-uall", "-z"], cwd=work, capture_output=True, text=True, check=True).stdout
+    rels = [e[3:] for e in changed.split("\0") if e and e[:2] != " D"]
+    shutil.rmtree(ref)
+    ref.mkdir()
+    for rel in rels:
+        dst = ref / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        data = (work / rel).read_bytes()
+        try:
+            dst.write_text(probe.scrub(data.decode()))
+        except UnicodeDecodeError:
+            dst.write_bytes(data)
+    (ref / "facts.json").write_text(probe.scrub((box / "out" / "facts.json").read_text()) + "\n")
+    (ref / "final.txt").write_text(probe.scrub((box / "out" / "final.txt").read_text()))
 
 
 # ---- the smoke ------------------------------------------------------------------------------------
@@ -682,6 +765,8 @@ def main():
         return collect(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else None)
     if sys.argv[1:2] == ["smoke"]:
         return smoke()
+    if sys.argv[1:2] == ["reference"]:
+        return reference(sys.argv[2], "--record" in sys.argv[3:])
     return main_batch()
 
 

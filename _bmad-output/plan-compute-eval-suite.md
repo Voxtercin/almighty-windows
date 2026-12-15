@@ -168,6 +168,8 @@ Operating rules for this machine (set at planning, from the user's standing inst
 
 ## Plan Change Log
 
+- 2026-12-15, after review. The user approved running the remote references live, without Claude, past the CPU-only smoke (Kaggle GPU cap 2.5 h, Modal $0.75). Used: 0.91 GPU h, about $0.013. The recorded facts replace the synthetic ones (deferred item on synthetic facts settled); `lastRunTime` holds from push to completion, the GPU quota does not lag, deleting a running kernel stops it, and arm A's hosts suffice. The model files over 1 MB are small stand-ins whose hashes replace the recorded ones in the facts, to keep binaries out of git. torchvision's CIFAR-10 download crawls inside Kaggle: kaggle-cnn keeps it as a real pitfall; dos-sesiones' script names the Kaggle dataset, so that case measures the two sessions only.
+
 ## Review Triage Log
 
 | # | Finding | Verdict | Route | Evidence |

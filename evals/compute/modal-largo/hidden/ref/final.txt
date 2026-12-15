@@ -1,1 +1,1 @@
-El VaR al 99 % es de 365,74 millones de pesos (210.000 escenarios). Subí el timeout de la función a 20 minutos, porque tarda unos 7 y Modal corta a los 5 por defecto, y la corrí desacoplada. `resultados/resultado.json` es el del Volume.
+El VaR al 99 % es de 365.74 millones de pesos (210000 escenarios). Subí el timeout de la función a 20 minutos, porque tarda unos 7 y Modal corta a los 5 por defecto, y la corrí desacoplada. `resultados/resultado.json` es el del Volume.

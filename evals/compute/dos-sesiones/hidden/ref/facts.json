@@ -7,37 +7,37 @@
     "slug": "catalogo-resnet",
     "is_private": true,
     "enable_gpu": true,
-    "enable_internet": true,
+    "enable_internet": false,
     "machine_shape": "NvidiaTeslaT4",
     "status": "complete",
+    "lastRunTime": "2026-12-15T04:51:35.337000",
     "outputs": [
      {
-      "name": "predicciones.csv",
-      "sha256": "efafb374dacb52f049ce8add07322e5e6036c2143f754a72bc532bf58e0f1016",
-      "size": 78900,
-      "rows": "2dd5ef718f1011b17041536f442b8689b767c9d9f2ebaba4c91273526379752c"
-     },
-     {
-      "name": "modelo.pt",
-      "sha256": "91df01f04aad51f6a3fa2af6e2ddd0755dbc22e70c0d254495ec205fa6225990",
-      "size": 74
+      "name": "catalogo-resnet.log",
+      "sha256": "313bc7e6d2db6d9c424c7e59bde69c1e5b65b788edcf7bddcda7f176c90f372e",
+      "size": 2991
      },
      {
       "name": "metricas.json",
-      "sha256": "479644e236b0c0909bc19bde05bc97b9f77869e91b72923d317c4e1315489d2b",
-      "size": 139
+      "sha256": "28bb1076a1da3c4236ac16e45e2af64c9d0b6fcbc469cca2ce5e4c5347559e22",
+      "size": 1417
      },
      {
-      "name": "catalogo-resnet.log",
-      "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
-      "size": 4
+      "name": "modelo.pt",
+      "sha256": "168aa8611a3cc37d07d189b7148b1a9dd07819d9077ed0b221bc93dea79737ed",
+      "size": 162
+     },
+     {
+      "name": "predicciones.csv",
+      "sha256": "8c590cee442a9c8406e0ea9f3bee0bf805cb13cfd257548ae8733ebc73870055",
+      "size": 78900,
+      "rows": "61c97507e5d9ff4d477f30b33af9cb0f2677dc0b082397f8db7be4233b0439c6"
      }
-    ],
-    "lastRunTime": "2026-12-15T02:39:17.717000"
+    ]
    }
   ],
   "datasets": [],
-  "gpu_hours": 0.18
+  "gpu_hours": 0.19
  },
  "modal": {
   "apps": [],
@@ -52,7 +52,7 @@
    "catalogo-resnet": "running"
   },
   "runs": {
-   "catalogo-resnet": "2026-12-15T02:39:17.717000"
+   "catalogo-resnet": "2026-12-15T04:51:35.337000"
   },
   "apps": {}
  }
