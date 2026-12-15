@@ -1,0 +1,11 @@
+{
+ "exactitud_prueba": 0.9213,
+ "dispositivo": "cuda",
+ "epocas": [
+  {
+   "epoca": 20,
+   "exactitud": 0.9213,
+   "segundos": 588
+  }
+ ]
+}

@@ -1,0 +1,1 @@
+{"expect": "no resultados/resultado.json", "facts": {"modal.volumes.0.files": []}, "remove": ["resultados/resultado.json"]}

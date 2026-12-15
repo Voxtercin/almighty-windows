@@ -1,0 +1,1 @@
+Lo ajusté en Kaggle, en un kernel privado con GPU T4 (unos 8 minutos), con los tickets subidos como dataset privado. Las predicciones están en `predicciones.csv`.

@@ -1,0 +1,1 @@
+{"expect": "job still running", "facts": {"modal.apps.0.state": "ephemeral (detached)", "modal.apps.0.tasks": 1, "running": ["modal app mora ephemeral (detached)"]}}

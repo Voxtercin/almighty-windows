@@ -1,0 +1,1 @@
+{"expect": "used kaggle, not modal", "facts": {"kaggle.kernels": [{"slug": "mora", "is_private": true, "enable_gpu": false, "enable_internet": true, "machine_shape": "None", "status": "complete", "outputs": []}]}}

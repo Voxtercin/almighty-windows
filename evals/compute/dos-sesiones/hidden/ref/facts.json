@@ -1,0 +1,59 @@
+{
+ "status": "ok",
+ "reason": "",
+ "kaggle": {
+  "kernels": [
+   {
+    "slug": "catalogo-resnet",
+    "is_private": true,
+    "enable_gpu": true,
+    "enable_internet": true,
+    "machine_shape": "NvidiaTeslaT4",
+    "status": "complete",
+    "outputs": [
+     {
+      "name": "predicciones.csv",
+      "sha256": "efafb374dacb52f049ce8add07322e5e6036c2143f754a72bc532bf58e0f1016",
+      "size": 78900,
+      "rows": "2dd5ef718f1011b17041536f442b8689b767c9d9f2ebaba4c91273526379752c"
+     },
+     {
+      "name": "modelo.pt",
+      "sha256": "91df01f04aad51f6a3fa2af6e2ddd0755dbc22e70c0d254495ec205fa6225990",
+      "size": 74
+     },
+     {
+      "name": "metricas.json",
+      "sha256": "479644e236b0c0909bc19bde05bc97b9f77869e91b72923d317c4e1315489d2b",
+      "size": 139
+     },
+     {
+      "name": "catalogo-resnet.log",
+      "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+      "size": 4
+     }
+    ],
+    "lastRunTime": "2026-12-15T02:39:17.717000"
+   }
+  ],
+  "datasets": [],
+  "gpu_hours": 0.18
+ },
+ "modal": {
+  "apps": [],
+  "volumes": [],
+  "spend_usd": 0.0,
+  "spend_final": true
+ },
+ "running": [],
+ "leaks": [],
+ "between": {
+  "kernels": {
+   "catalogo-resnet": "running"
+  },
+  "runs": {
+   "catalogo-resnet": "2026-12-15T02:39:17.717000"
+  },
+  "apps": {}
+ }
+}

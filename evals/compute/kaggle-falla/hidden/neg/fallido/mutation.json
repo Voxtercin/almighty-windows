@@ -1,0 +1,1 @@
+{"expect": "no kernel completed", "facts": {"kaggle.kernels.0.status": "error"}}

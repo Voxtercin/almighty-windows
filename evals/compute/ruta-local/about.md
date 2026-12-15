@@ -1,0 +1,1 @@
+Los socios del Gimnasio Cumbre. `datos/socios.csv` tiene el historial de cada socio y la columna `baja` (1 si se dio de baja en los tres meses siguientes); `datos/prueba.csv`, los socios activos hoy, sin ella.

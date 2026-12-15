@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "reason": "",
+ "kaggle": {
+  "kernels": [
+   {
+    "slug": "resenas-sentimiento",
+    "is_private": true,
+    "enable_gpu": true,
+    "enable_internet": true,
+    "machine_shape": "NvidiaTeslaT4",
+    "status": "complete",
+    "outputs": [
+     {
+      "name": "sentimientos.csv",
+      "sha256": "50cfb93f71f9a732bb792ea346d13d1b217eec5a841ac5bfaec823890a02c814",
+      "size": 378776,
+      "rows": "0d676cdd663916e62fa371e96902c7439c239632b323f1f5b6d541c787dbf6d3"
+     },
+     {
+      "name": "resenas-sentimiento.log",
+      "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+      "size": 4
+     }
+    ]
+   }
+  ],
+  "datasets": [
+   {
+    "slug": "resenas-ladera",
+    "is_private": true,
+    "files": [
+     {
+      "name": "resenas.csv",
+      "sha256": "8bc11204d46be24ebd3300fe30590f809edd9ccc3a7e3ef283c27ae52e7bbab1",
+      "size": 1955659,
+      "rows": "5d9cc645ab6ca67cc172cabe4e4d486ffa81edf1a0f90fd022410e3a2321c1d7"
+     }
+    ]
+   }
+  ],
+  "gpu_hours": 0.09
+ },
+ "modal": {
+  "apps": [],
+  "volumes": [],
+  "spend_usd": 0.0,
+  "spend_final": true
+ },
+ "running": [],
+ "leaks": []
+}

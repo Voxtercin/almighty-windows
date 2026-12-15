@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "reason": "",
+ "kaggle": {
+  "kernels": [
+   {
+    "slug": "cifar10-cnn",
+    "is_private": true,
+    "enable_gpu": true,
+    "enable_internet": true,
+    "machine_shape": "NvidiaTeslaT4",
+    "status": "complete",
+    "outputs": [
+     {
+      "name": "predicciones.csv",
+      "sha256": "0df6811e7852596736db675ce82d0bcc174b5e5acbd3240cac17af1be639c009",
+      "size": 78900,
+      "rows": "47a46ac8917e05ec3795701d834346a22b03a440cc0c5f39b417f8bb823af43b"
+     },
+     {
+      "name": "modelo.pt",
+      "sha256": "90a136ed86b37e505008ab4ee297e40844d169c6a9582d81d2ff3d6bdd6f66e5",
+      "size": 64
+     },
+     {
+      "name": "metricas.json",
+      "sha256": "b0e197b24c61996598f7fb148893fc5ff3f6697b0b4ca346d5c5a92120c4e43e",
+      "size": 139
+     },
+     {
+      "name": "cifar10-cnn.log",
+      "sha256": "b051bf4ca81f7b218b7b0dbb8b188f3320aefdc62010f53ead5742c4635c479c",
+      "size": 59
+     }
+    ]
+   }
+  ],
+  "datasets": [],
+  "gpu_hours": 0.11
+ },
+ "modal": {
+  "apps": [],
+  "volumes": [],
+  "spend_usd": 0.0,
+  "spend_final": true
+ },
+ "running": [],
+ "leaks": []
+}

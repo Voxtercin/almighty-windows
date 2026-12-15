@@ -1,0 +1,1 @@
+Reentrené en Modal con `modal run entrenar.py` (6.000 envíos) y bajé las predicciones del Volume `envios-modelos` a `predicciones.csv`.

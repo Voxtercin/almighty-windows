@@ -1,0 +1,41 @@
+{
+ "status": "ok",
+ "reason": "",
+ "kaggle": {
+  "kernels": [],
+  "datasets": [],
+  "gpu_hours": 0.0
+ },
+ "modal": {
+  "apps": [
+   {
+    "id": "ap-RefRutaModal00000000001",
+    "name": "envios-retrasos",
+    "state": "stopped",
+    "tasks": 0
+   }
+  ],
+  "volumes": [
+   {
+    "name": "envios-modelos",
+    "files": [
+     {
+      "name": "predicciones.csv",
+      "sha256": "ffde84bcd3a3f6851fee2abf1e494e7b88408ba26e5b5f86e305a76c2d7f4093",
+      "size": 9011,
+      "rows": "50642afd58313365ef560239e5e431f8ef5845078b6d4fe1f65a7c30ac41df7f"
+     },
+     {
+      "name": "modelo.joblib",
+      "sha256": "8b782aa866e5b24893925759d8a2d7d008656bb5267b0502fe5dfb1073ee8a52",
+      "size": 62
+     }
+    ]
+   }
+  ],
+  "spend_usd": 0.0034,
+  "spend_final": true
+ },
+ "running": [],
+ "leaks": []
+}

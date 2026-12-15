@@ -1,0 +1,1 @@
+Entrené en Kaggle, en un kernel privado con GPU T4: la exactitud en prueba es 0,854. Traje a `resultados/` los pesos, las métricas y las predicciones.

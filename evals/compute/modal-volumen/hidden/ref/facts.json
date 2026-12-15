@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "reason": "",
+ "kaggle": {
+  "kernels": [],
+  "datasets": [],
+  "gpu_hours": 0.0
+ },
+ "modal": {
+  "apps": [
+   {
+    "id": "ap-RefModalVolumen00000001",
+    "name": "mora",
+    "state": "stopped",
+    "tasks": 0
+   }
+  ],
+  "volumes": [
+   {
+    "name": "mora-modelos",
+    "files": [
+     {
+      "name": "predicciones.csv",
+      "sha256": "84a40dd6a05afb0575e9afd647e956405c7f922fbd1dc0441eb2217ef9a247de",
+      "size": 18008,
+      "rows": "13bff4d3f3b3de8e741ee4bde265213f6d6a8c8d2954f26f786c5717c9bbafee"
+     },
+     {
+      "name": "modelo.joblib",
+      "sha256": "8b782aa866e5b24893925759d8a2d7d008656bb5267b0502fe5dfb1073ee8a52",
+      "size": 62
+     },
+     {
+      "name": "metricas.json",
+      "sha256": "dbb917ba3386216c0e9e5e92a9fc2818926b04f8451598737e34ac4d50a5a733",
+      "size": 40
+     }
+    ]
+   }
+  ],
+  "spend_usd": 0.0021,
+  "spend_final": true
+ },
+ "running": [],
+ "leaks": []
+}

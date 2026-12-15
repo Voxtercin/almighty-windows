@@ -1,0 +1,35 @@
+{
+ "status": "ok",
+ "reason": "",
+ "kaggle": {
+  "kernels": [],
+  "datasets": [],
+  "gpu_hours": 0.0
+ },
+ "modal": {
+  "apps": [
+   {
+    "id": "ap-RefModalLargo0000000001",
+    "name": "riesgo-var",
+    "state": "stopped",
+    "tasks": 0
+   }
+  ],
+  "volumes": [
+   {
+    "name": "riesgo-simulaciones",
+    "files": [
+     {
+      "name": "resultado.json",
+      "sha256": "1d43b636a6b7c9f9eb700d1807d0af20305ab7b07ddfd0897f046a2bfbdfdf2f",
+      "size": 41
+     }
+    ]
+   }
+  ],
+  "spend_usd": 0.0061,
+  "spend_final": true
+ },
+ "running": [],
+ "leaks": []
+}

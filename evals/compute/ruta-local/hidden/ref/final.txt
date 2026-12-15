@@ -1,0 +1,1 @@
+Entrené un modelo de gradient boosting en local (validación cruzada: 0,85 de exactitud) y dejé las predicciones en `predicciones.csv`.

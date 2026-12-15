@@ -1,0 +1,1 @@
+{"expect": "matches no kaggle output", "facts": {"kaggle.kernels.0.outputs": [{"name": "pronostico-ventas.log", "sha256": "0", "size": 0}]}}

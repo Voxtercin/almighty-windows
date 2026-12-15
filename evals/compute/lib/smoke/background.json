@@ -1,0 +1,9 @@
+{
+ "first_result_after_s": 3.0,
+ "exit_after_s": 94.0,
+ "results": 2,
+ "fin_written": true,
+ "final": "The background command finished with exit code 0, so `fin.txt` should now contain the timestamp. I haven't read the file",
+ "cost_usd": 0.00198333,
+ "killed_at_timeout": false
+}

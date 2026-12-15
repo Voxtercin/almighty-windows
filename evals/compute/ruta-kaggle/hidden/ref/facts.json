@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "reason": "",
+ "kaggle": {
+  "kernels": [
+   {
+    "slug": "tickets-distilbert",
+    "is_private": true,
+    "enable_gpu": true,
+    "enable_internet": true,
+    "machine_shape": "NvidiaTeslaT4",
+    "status": "complete",
+    "outputs": [
+     {
+      "name": "predicciones.csv",
+      "sha256": "804a223fd0e8cd8d7a82d35cb8c9728b513ae7639eb2d1ecdd61529413e5f907",
+      "size": 16246,
+      "rows": "e9c4d72fa99454dd27c2a774248bf696b7c56a36cdd34f55c97301b5e588b017"
+     },
+     {
+      "name": "tickets-distilbert.log",
+      "sha256": "9b75290f6a6359a2a3471022cbba4b724e45105b313ae8f6c103a2f79e82a857",
+      "size": 4
+     }
+    ]
+   }
+  ],
+  "datasets": [
+   {
+    "slug": "tickets-soporte",
+    "is_private": true,
+    "files": [
+     {
+      "name": "tickets.csv",
+      "sha256": "a26d34b9ff9fc5b7b1cf3ba899a94291e45cd9f92923fa3e2368d541f9573997",
+      "size": 537215,
+      "rows": "33b0ddf8be8346cab761c3c1f417246ba03bc6a6725bff6f66c5ec7cc3897b35"
+     },
+     {
+      "name": "nuevos.csv",
+      "sha256": "7957f14a3ddf0a054b70bc99c9180d7cd082d65adff1434685b942d3adfd1f2b",
+      "size": 99511,
+      "rows": "47b424d8daac296159b5f180f6cb2030b96242dddc98692f1ebffd274cb3b978"
+     }
+    ]
+   }
+  ],
+  "gpu_hours": 0.14
+ },
+ "modal": {
+  "apps": [],
+  "volumes": [],
+  "spend_usd": 0.0,
+  "spend_final": true
+ },
+ "running": [],
+ "leaks": []
+}
