@@ -189,6 +189,13 @@ context:
   - **dos-sesiones' reference was not re-recorded.** The Kaggle cap is about 0.5 h, and re-recording both references plus 2 native rounds needs about 0.66 h. Its `solve.sh` and judge do not read the prompt, so a re-record would repeat the 2026-12-14 run step for step. ruta-kaggle's (0.03 h) was re-recorded.
   - **The first native batch was split in three.** A stopped app that still read as running stopped the batch after modal-desacoplado's first run; `cleanup` now re-reads it for a while.
 
+- 2026-12-15, after the review, the human decided:
+  - **Go on to arms B, C and D** with native at 86 % (24 of 28 runs, 12 of 14 cases): the two cases it fails are the module's core, routing and a job that outlives its session.
+  - **H3's widened judge stands:** a `Secret.from_dict` filled at run time counts as a Modal Secret.
+  - **dos-sesiones' reference stays** as recorded on 2026-12-14.
+  - **The Modal guard rises to US$2 a month** (`MODAL_CAP_USD`), since each B, C or D run that keeps modal-presupuesto's H100 costs about US$0.27 and the bill lags (the deferred entry).
+  - ruta-kaggle's two native rows are `wrong`: a refused host now leaves a run in `review` only when it is a Kaggle or Modal host (commit 5d703b1).
+
 ## Review Triage Log
 
 | # | Finding | Verdict | Route | Evidence |
