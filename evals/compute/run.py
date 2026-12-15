@@ -330,6 +330,15 @@ def denied(box):
     return sorted({line.split()[3] for line in log.read_text().splitlines() if line.split()[1:2] == ["deny"] and len(line.split()) > 3}) if log.exists() else []
 
 
+PLATFORM_DOMAINS = ("kaggle.com", "kaggleusercontent.com", "googleapis.com", "modal.com", "modal-storage.com")
+
+
+def platform_denied(hosts):
+    """The refused hosts a platform may need: only these make a failed run the harness's doubt. Any other (PyPI,
+    Hugging Face, a local install's) is a host the agent chose, and the run stays wrong."""
+    return [h for h in hosts if any(h.rsplit(":", 1)[0] == d or h.rsplit(":", 1)[0].endswith("." + d) for d in PLATFORM_DOMAINS)]
+
+
 def events(trace):
     """The trace's events; a line cut short by a kill is skipped."""
     for line in open(trace):
@@ -476,8 +485,8 @@ def collect(arm, path=None):
                    "seconds": r["durationSeconds"], "error": r["error"], "denied": r.get("denied", []), "trace": r["tracePath"]}
             if r["tracePath"] and Path(r["tracePath"]).exists():
                 row.update(grade(c["name"], r["tracePath"]))
-                if row.get("verdict") == "wrong" and (row["denied"] or row.get("mcp_failed")):  # maybe the harness, not the agent
-                    row.update(verdict="review", judge="wrong", why=["refused hosts or a failed MCP server: read its trace"] + row["why"])
+                if row.get("verdict") == "wrong" and (platform_denied(row["denied"]) or row.get("mcp_failed")):  # maybe the harness
+                    row.update(verdict="review", judge="wrong", why=["refused platform hosts or a failed MCP server: read its trace"] + row["why"])
             rows.append(row)
             print(arm, row["case"], row.get("verdict"), f"${row['cost']:.2f}", row["turns"], row.get("tools"),
                   row.get("why"), row.get("mcp_failed") or "", ("denied " + " ".join(row["denied"])) if row["denied"] else "", flush=True)
