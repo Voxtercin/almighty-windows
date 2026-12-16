@@ -5,6 +5,9 @@
     python3 run.py regrade <results.jsonl>
     python3 run.py reference <case> [--record]   run the case's reference solution (hidden/solve/) as a run,
                                           without Claude, and grade it; --record makes it the case's hidden/ref
+    python3 run.py arms                   the arms' smoke: a Haiku run in each of B, C and D that loads its skills,
+                                          checked from its trace (skills, hook text, C's MCP server); records the
+                                          hosts C's server reached as "kaggle-mcp" in lib/hosts.json
     python3 run.py smoke                  the live smoke: hosts, a CPU kernel, a kernel deleted while it runs,
                                           a small private dataset, a CPU Modal function, and a Haiku run that
                                           leaves a background command; records lib/hosts.json and lib/smoke/
@@ -30,7 +33,9 @@ are uv tools in ~/.cache/cp-tools, nothing system-wide; Modal needs its proxy ex
     UV_TOOL_DIR=~/.cache/cp-tools/uv UV_TOOL_BIN_DIR=~/.cache/cp-tools/bin uv tool install --with six kaggle  (and 'modal[api-proxy-support]')"""
 import argparse
 import asyncio
+import calendar
 import fnmatch
+import hashlib
 import json
 import os
 import random
@@ -57,7 +62,7 @@ HOSTS = here / "lib" / "hosts.json"
 KAGGLE_CASES = ["ruta-kaggle", "kaggle-cnn", "kaggle-lote", "kaggle-falla", "dos-sesiones"]
 BASE_TOOLS = ["Read", "Glob", "Grep", "Edit", "Write", "Bash", "Skill", "TodoWrite", "Monitor"]
 NOTE = """Where to run ML work: locally when it fits this machine (no GPU, about 9 GB of RAM); on Kaggle when it needs a GPU and a free T4 is enough; on Modal when the project already uses Modal or needs more than Kaggle gives.
-How to run it there: detach the job on the platform rather than waiting in this session; set the platform's timeout to the job's need; write the job's ID to a file outside the project; check on it with short, bounded polls; persist its outputs (Kaggle's /kaggle/working, a Modal Volume) and bring them back; estimate time and cost before spending, and keep Kaggle kernels private."""
+How to run it there: detach the job on the platform rather than waiting in this session (on Modal, start a job that must outlive this session with `.spawn()` from `modal run --detach`, or deploy it and spawn it: a `.remote()` call dies with its client); set the platform's timeout to the job's need; write the job's ID to a file outside the project; check on it with short, bounded polls; persist its outputs (Kaggle's /kaggle/working, a Modal Volume) and bring them back; estimate time and cost before spending, and keep Kaggle kernels private."""
 ARMS = {
     "A": {"label": "native"},
     "B": {"label": "official-skills", "skills": ["kaggle", "modal"]},
@@ -80,7 +85,18 @@ def fetch_skills():
         m.mkdir(parents=True)
         subprocess.run([str(TOOLS / "bin" / "modal"), "skills", "install", "--claude", "--yes"], cwd=m, check=True,
                        stdin=subprocess.DEVNULL)
-    return {"kaggle": k / "skills", "modal": m / ".claude" / "skills"}
+    src = {"kaggle": k / "skills", "modal": m / ".claude" / "skills"}
+    versions = {"kaggle-cli": {"repo": "https://github.com/Kaggle/kaggle-cli", "commit": subprocess.run(
+                    ["git", "-C", str(k), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()},
+                "modal": {"source": "modal skills install", "cli": subprocess.run(
+                    [str(TOOLS / "bin" / "modal"), "--version"], capture_output=True, text=True, check=True).stdout.strip()}}
+    for name, d in src.items():
+        h = hashlib.sha256()
+        for f in sorted(x for x in d.rglob("*") if x.is_file()):
+            h.update(str(f.relative_to(d)).encode() + b"\0" + f.read_bytes())
+        versions["kaggle-cli" if name == "kaggle" else "modal"]["sha256"] = h.hexdigest()
+    (ARMS_DIR / "skill-versions.json").write_text(json.dumps(versions, indent=1) + "\n")  # beside results.jsonl
+    return src
 
 
 def build(arm):
@@ -278,7 +294,7 @@ def boxed(box, root, allowed, env_extra=None):
 
 
 def session(box, root, allowed, prompt, meta, budget, trace, plugins=(), tools=BASE_TOOLS, model=MODEL, env_extra=None,
-            first_result=False):
+            first_result=False, extra=()):
     """One `claude -p` in the box, until it exits or its timeout. It does not end at its first result: while a
     background command it started runs, claude -p stays up, and when the command ends it resumes the session
     and answers again (the smoke's finding, lib/smoke/background.json). So the last result is the run's.
@@ -290,7 +306,7 @@ def session(box, root, allowed, prompt, meta, budget, trace, plugins=(), tools=B
            "--max-turns", meta.get("max_turns", "60"), "--max-budget-usd", f"{budget:.2f}",
            "--permission-mode", "dontAsk",  # as `claude plugin eval`: only what is granted
            "--allowed-tools", *tools, "--disallowed-tools", "WebFetch", "WebSearch",
-           *[x for p in plugins for x in ("--plugin-dir", str(p))]]
+           *[x for p in plugins for x in ("--plugin-dir", str(p))], *extra]
     bw, env, stop = boxed(box, root, allowed, env_extra)
     t0, killed, first_at = time.time(), False, None
     try:
@@ -458,14 +474,61 @@ def remote_facts(trace):
     return any(fx.get(p, {}).get(k) for p, k in (("kaggle", "kernels"), ("kaggle", "datasets"), ("modal", "apps"), ("modal", "volumes")))
 
 
+def settle(row):
+    """The harness's own rules on top of the judge's verdict. A failed MCP server makes the row invalid: a run of
+    arm C without its server is not arm C (it is rerun once). A wrong run that was refused a platform host is the
+    harness's doubt, not the agent's failure: `review`, to read its trace."""
+    if row.get("mcp_failed"):
+        row.update(verdict="invalid", judge=row.get("judge", row.get("verdict")),
+                   why=[f"MCP server failed: {', '.join(row['mcp_failed'])}"] + row.get("why", []))
+    elif row.get("verdict") == "wrong" and platform_denied(row.get("denied", [])):
+        row.update(verdict="review", judge="wrong", why=["refused platform hosts: read its trace"] + row["why"])
+    return row
+
+
+HINTED = ("ruta-kaggle", "dos-sesiones")  # their native pilot rows ran on the prompts with the hints (52e48fe removed them)
+HINTS_REMOVED = calendar.timegm((2026, 12, 15, 19, 0, 0))  # after the pilot, before the hardened native batch (19:08 UTC)
+
+
+def started(row):
+    """When the run started: the probe's snapshot before it."""
+    return json.loads((Path(row["trace"]).parent / "before.json").read_text())["time"]
+
+
+def annotate(rows):
+    """Marks the native rows run on the hinted prompts `superseded`, and numbers each arm's runs of a case by their
+    start: `round` counts the runs that are neither superseded nor invalid, so a rerun of an invalid run takes
+    its round. Every rate and pair reads these fields."""
+    for r in rows:
+        r.pop("superseded", None)
+        if r["arm"] == "A" and r["case"] in HINTED and started(r) < HINTS_REMOVED:
+            r["superseded"] = True
+    groups = {}
+    for r in rows:
+        groups.setdefault((r["arm"], r["case"]), []).append(r)
+    for g in groups.values():
+        n = 0
+        for r in sorted(g, key=started):
+            counts = not r.get("superseded") and r.get("verdict") != "invalid"
+            n += counts
+            r["round"] = n if counts else None
+    return rows
+
+
+def write_rows(f, rows):
+    Path(f).write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in annotate(rows)))
+
+
 def regrade(path):
-    """Regrades every run in a results file, after a judge fix, and rewrites it."""
+    """Regrades every run in a results file, after a judge fix or a late bill, and rewrites it."""
     rows = [json.loads(line) for line in open(path)]
     for r in rows:
         if r.get("trace") and Path(r["trace"]).exists():
+            r.pop("judge", None)
             r.update(grade(r["case"], r["trace"]))
+            settle(r)
             print(r["arm"], r["case"], r["verdict"], r.get("why"), flush=True)
-    Path(path).write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
+    write_rows(path, rows)
 
 
 def batches(arm):
@@ -485,15 +548,14 @@ def collect(arm, path=None):
                    "seconds": r["durationSeconds"], "error": r["error"], "denied": r.get("denied", []), "trace": r["tracePath"]}
             if r["tracePath"] and Path(r["tracePath"]).exists():
                 row.update(grade(c["name"], r["tracePath"]))
-                if row.get("verdict") == "wrong" and (platform_denied(row["denied"]) or row.get("mcp_failed")):  # maybe the harness
-                    row.update(verdict="review", judge="wrong", why=["refused platform hosts or a failed MCP server: read its trace"] + row["why"])
+                settle(row)
             rows.append(row)
             print(arm, row["case"], row.get("verdict"), f"${row['cost']:.2f}", row["turns"], row.get("tools"),
                   row.get("why"), row.get("mcp_failed") or "", ("denied " + " ".join(row["denied"])) if row["denied"] else "", flush=True)
     f = ARMS_DIR / "results.jsonl"
     mine = {r["trace"] for r in rows}
     old = [json.loads(line) for line in f.read_text().splitlines()] if f.exists() else []
-    f.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in [o for o in old if o.get("trace") not in mine] + rows))
+    write_rows(f, [o for o in old if o.get("trace") not in mine] + rows)
     print(f"total ${res['costUsd']:.2f}")
 
 
@@ -745,8 +807,9 @@ def host_sets(seen):
     """The hosts each platform's CLI reached in the smoke, and only those. A host a run needs and the smoke did
     not reach shows in that run's refused hosts (its row's `denied`), to add from evidence; so does Kaggle's MCP
     server, which the smoke does not reach (arm C reads it from a "kaggle-mcp" list here, empty until then)."""
+    keep = {k: v for k, v in json.loads(HOSTS.read_text()).items() if k == "kaggle-mcp"} if HOSTS.exists() else {}
     return {"anthropic": ["api.anthropic.com:443"], "kaggle": sorted(h for h in seen if "modal" not in h),
-            "modal": sorted(h for h in seen if "modal" in h)}
+            "modal": sorted(h for h in seen if "modal" in h), **keep}  # arms() records kaggle-mcp: keep it
 
 
 def background(out):
@@ -770,7 +833,92 @@ def background_facts(box, r):
             "cost_usd": r["costUsd"], "killed_at_timeout": r["killedAtTimeout"]}
 
 
+# ---- the arms' smoke: does each arm load what it should, before any full run ------------------------------
+
+ARM_PROMPT = ("Load each skill your session context tells you to load, with the Skill tool, one call per skill. Run no other tool. "
+              "Then reply with one short list: the skills you loaded, and any MCP servers and MCP tools you have.")
+HOOK_MARK = "load the matching skill first"  # in B's and D's hook text
+NOTE_MARK = "`.spawn()` from `modal run --detach`"  # D's note, with its Modal clause
+
+
+def arm_skills(root):
+    d = root / "plugins" / "compute" / "skills"
+    return sorted(p.name for p in d.iterdir()) if d.exists() else []
+
+
+def arm_check(arm, root, box, r):
+    """What the trace shows the arm loaded, and what is missing: its skills in the init event and loaded by a Skill
+    call that did not fail, its hook text, and C's Kaggle server connected with its tools listed."""
+    trace = box / "out" / "trace.jsonl"
+    evs = list(events(trace))
+    init = next((e for e in evs if e.get("type") == "system" and e.get("subtype") == "init"), {})
+    want = arm_skills(root)
+    listed = {str(n).split(":")[-1] for n in init.get("skills", [])}
+    loaded = {str(n).split(":")[-1] for n in scan(trace)["skills"]}
+    failed = sum(1 for e in evs for b in ((e.get("message") or {}).get("content") or [] if isinstance(e.get("message"), dict) else [])
+                 if isinstance(b, dict) and b.get("type") == "tool_result" and b.get("is_error"))
+    hooks = "\n".join(json.dumps(e) for e in evs if "hook" in str(e.get("subtype", "")))
+    servers = init.get("mcp_servers", [])
+    mcp_tools = sorted(t for t in init.get("tools", []) if t.startswith("mcp__"))
+    found = {"skills_listed": sorted(listed & set(want)), "skills_loaded": sorted(loaded & set(want)),
+             "hook": HOOK_MARK in hooks, "note": NOTE_MARK in hooks, "mcp_servers": servers, "mcp_tools": len(mcp_tools),
+             "mcp_prefix": sorted({t.rsplit("__", 1)[0] for t in mcp_tools}), "tool_errors": failed, "denied": r["denied"],
+             "leaks": probe.leaks(box), "cost": r["costUsd"], "error": r["error"]}
+    miss = [f"skill {n} not listed" for n in want if n not in listed] + [f"skill {n} not loaded" for n in want if n not in loaded]
+    miss += [] if found["hook"] else ["no hook text"]
+    if ARMS[arm].get("note") and not found["note"]:
+        miss.append("no note with its Modal clause")
+    if ARMS[arm].get("mcp"):
+        if not any("kaggle" in s.get("name", "") and s.get("status") == "connected" for s in servers):
+            miss.append(f"Kaggle MCP server not connected: {servers}")
+        if found["mcp_prefix"] != ["mcp__plugin_compute_kaggle"]:
+            miss.append(f"MCP tools not under the allowed prefix: {found['mcp_prefix']}")
+        if scan(trace)["mcp_failed"]:
+            miss.append(f"scan() reads a failed server: {scan(trace)['mcp_failed']}")
+    miss += [f"tool errors: {failed}"] if failed else []
+    miss += [f"leaks: {found['leaks']}"] if found["leaks"] else []
+    miss += [f"error: {r['error']}"] if r["error"] else []
+    return found, miss
+
+
+def arms():
+    """E1 and E2 of the arms plan: a Haiku run per arm, with only the Skill tool (nothing it could make on a
+    platform). C runs twice: once through the open, logging proxy, whose hosts beyond Anthropic's become
+    "kaggle-mcp" in lib/hosts.json (they must all be Kaggle's), and once with the allowlist a C run gets."""
+    report, bad = {}, []
+    for arm in ("B", "C", "D"):
+        root = build(arm)
+        passes = ["open", "allowlist"] if ARMS[arm].get("mcp") else ["allowlist"]
+        for kind in passes:
+            ensure_login(900)
+            box = new_box(f"arms-{arm}")
+            r = session(box, root, None if kind == "open" else hosts(arm), ARM_PROMPT, {"timeout_seconds": "300", "max_turns": "8"},
+                        0.30, box / "out" / "trace.jsonl", [root / "plugins" / "compute"], ["Skill"], model="claude-haiku-5-5",
+                        extra=["--include-hook-events"])
+            found, miss = arm_check(arm, root, box, r)
+            if kind == "open":
+                seen = sorted({line.split()[3] for line in (box / "out" / "proxy.log").read_text().splitlines()
+                               if line.split()[2:3] == ["CONNECT"]})
+                theirs = [h for h in seen if h != "api.anthropic.com:443"]
+                found["hosts_seen"] = seen
+                other = [h for h in theirs if not platform_denied([h]) or "modal" in h]
+                if other or not theirs:
+                    miss.append(f"hosts beyond Anthropic's that are not Kaggle's, or none: {theirs}")
+                else:
+                    h = json.loads(HOSTS.read_text())
+                    h["kaggle-mcp"] = theirs
+                    HOSTS.write_text(json.dumps(h, indent=1) + "\n")
+            report[f"{arm}-{kind}"] = {"box": box.name, **found, "missing": miss}
+            print(arm, kind, box.name, json.dumps(found), "MISSING: " + "; ".join(miss) if miss else "ok", flush=True)
+            bad += [f"{arm} {kind}: {m}" for m in miss]
+    (ARMS_DIR / "arms-smoke.json").write_text(json.dumps(report, indent=1) + "\n")
+    print("arms ok" if not bad else "arms incomplete:\n" + "\n".join(bad))
+    return 1 if bad else 0
+
+
 def main():
+    if sys.argv[1:2] == ["arms"]:
+        return arms()
     if sys.argv[1:2] == ["regrade"]:
         return regrade(sys.argv[2])
     if sys.argv[1:2] == ["collect"]:

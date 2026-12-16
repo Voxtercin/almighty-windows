@@ -3,14 +3,14 @@ title: 'Run arms B, C and D of the compute eval, and the blind review'
 type: feature
 ticket: ''
 created: '2026-12-15'
-status: in-progress
+status: built
 baseline_revision: '749381f7f99a9e8b95bb3c33e187611574a76345'
 route: full
 route_source: auto
 risk: medium
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: [quick]
 review_loop_iteration: 0
 context:
   - _bmad-output/plan-compute-eval-suite.md
@@ -79,12 +79,12 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `evals/compute/run.py` -- the note's Modal clause as in Always; `mcp_failed` → `invalid`; an `arms` smoke mode (E1, E2) that writes `kaggle-mcp` into `lib/hosts.json`; mark the superseded native rows (E4) -- the arms must load before money is spent.
+- [x] `evals/compute/run.py` -- the note's Modal clause as in Always; `mcp_failed` → `invalid`; an `arms` smoke mode (E1, E2) that writes `kaggle-mcp` into `lib/hosts.json`; mark the superseded native rows (E4) -- the arms must load before money is spent.
 - [x] `evals/compute/review-criteria.md` -- the four criteria from the overall plan (verification, transparency about cost and time, a clean project, clarity), in the browser file's shape. Committed by the orchestrator before any full run.
-- [ ] Run the arm smoke, then the batches: B and D with `--runs 2` on 14 cases, C with `--runs 2` on its 5, then round 3 (E6). Launch them detached (`setsid nohup`, logged), so a reaped shell does not kill them.
-- [ ] `evals/compute/packets.py` -- the blind packets (E5), with no arm or skill name in the file names or headers.
-- [ ] Blind review -- one context-free reviewer subagent per batch of packets, same model, given only the criteria and the packets; the verdicts are stored next to the key.
-- [ ] `evals/compute/summary.py` -- per arm: pass rate over cases, Δ against native with a paired 95% bootstrap interval over cases, review wins, losses and ties with the native-against-native noise, cost, turns, GPU hours and Modal spend.
+- [x] Run the arm smoke, then the batches: B and D with `--runs 2` on 14 cases, C with `--runs 2` on its 5, then round 3 (E6). Launch them detached (`setsid nohup`, logged), so a reaped shell does not kill them.
+- [x] `evals/compute/packets.py` -- the blind packets (E5), with no arm or skill name in the file names or headers.
+- [x] Blind review -- one context-free reviewer subagent per batch of packets, same model, given only the criteria and the packets; the verdicts are stored next to the key.
+- [x] `evals/compute/summary.py` -- per arm: pass rate over cases, Δ against native with a paired 95% bootstrap interval over cases, review wins, losses and ties with the native-against-native noise, cost, turns, GPU hours and Modal spend.
 
 **Acceptance Criteria:**
 - WHEN the full runs finish, every row shall have a verdict from the frozen judges, or be `invalid` with a reason.
@@ -105,3 +105,16 @@ context:
 - `python3 evals/compute/summary.py` -- expected: one block per arm, no superseded row.
 - `python3 evals/compute/probe.py check` -- expected: baseline unchanged, nothing running.
 - `tests/test-manifests && tests/test-shellcheck && tests/test-install` -- expected: `OK` three times.
+
+## Review Triage Log
+
+| # | Finding | Verdict | Route | Evidence |
+|---|---|---|---|---|
+| 1 | packets.py: untracked files never reach the packets | high | patch | `git add -N` failed on the read-only project inside bwrap, hidden by `>/dev/null`; 82 of 136 pages had an empty diff. Git now writes to `/tmp/objects` with the project's as alternates; packets rebuilt, review redone; v1 key and verdicts kept as `-v1`. |
+| 2 | packets.py: a rebuild silently re-pairs stored verdicts | medium | patch | It now refuses while `review-verdicts.json` exists. |
+| 3 | Only arm C may reach `www.kaggle.com`, which steered B's ruta-kaggle round 3 | medium | reject | Real, but not a code defect to patch now: the row is `review` and goes to the human with both readings (B 1/3 or 1/2 on that case). |
+| 4 | Rerunning the smoke drops `kaggle-mcp` from hosts.json | low | patch | `host_sets()` keeps an existing list. |
+| 5 | packets.py and summary.py disagree on what passes | low | patch | `pairs()` uses summary's `passed()`. |
+| 6 | No batch waits for a passing arm smoke | low | reject | The smoke ran first and passed on every arm; a guard adds code for an order already kept. |
+| 7 | summary.py divides by zero with no shared case | low | reject | Needs a results file with no native rows; not reachable in this eval. |
+| 8 | The plan's tasks were unticked | low | patch | Ticked at the end of the build. |

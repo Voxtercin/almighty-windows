@@ -11,5 +11,8 @@
   "api.modal.com:443",
   "clobber.modal-storage.com:443",
   "input-plane.us-east.modal.com:443"
+ ],
+ "kaggle-mcp": [
+  "www.kaggle.com:443"
  ]
 }
