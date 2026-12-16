@@ -101,7 +101,7 @@ plugins=$(claude plugin list --json)
 for id in method@almighty exa@claude-plugins-official web@almighty \
   context7@claude-plugins-official library@almighty empty@almighty \
   documents@almighty document-skills@anthropic-agent-skills data@almighty data@knowledge-work-plugins \
-  browser@almighty; do
+  browser@almighty compute@almighty; do
   jq -e --arg id "$id" 'any(.[]; .id == $id and .enabled == true)' <<<"$plugins" >/dev/null ||
     fail "$id is not installed and enabled"
 done
@@ -124,6 +124,17 @@ session_hook browser | jq -e '.hookSpecificOutput.additionalContext | contains("
 jq -e --arg d "$HOME/.cache/playwright-cli" '.outputDir == $d and .browser.isolated == true' \
   "$HOME/.playwright/cli.config.json" >/dev/null || fail "install did not set outputDir, or lost the user's playwright-cli settings"
 cp "$HOME/.playwright/cli.config.json" "$tmp/pw.first"
+session_hook compute | jq -e '.hookSpecificOutput.additionalContext | contains("load the matching skill first: kaggle-cli, modal")
+  and contains("`.spawn()` from `modal run --detach`")' >/dev/null ||
+  fail "the compute module's session hook does not point to the kaggle-cli and modal skills, or lacks its note"
+# The platforms' CLIs run (kaggle needs six), and their official skills are in place.
+"$UV_TOOL_BIN_DIR/kaggle" --version >/dev/null || fail "the kaggle CLI does not run"
+"$UV_TOOL_BIN_DIR/modal" --version >/dev/null || fail "the modal CLI does not run"
+for skill in kaggle-cli modal; do
+  [[ -f $HOME/.claude/skills/$skill/SKILL.md ]] || fail "install did not copy the $skill skill"
+  # A stale copy, for the update run to refresh from upstream.
+  echo "Stale mark." >>"$HOME/.claude/skills/$skill/SKILL.md"
+done
 grep -q '^pyfiglet ' < <(uv tool list) || fail "pyfiglet is not installed"
 grep -q '^pycowsay ' < <(uv tool list) || fail "a uv-tools line with options did not install its tool"
 grep -qx 'home = /usr/bin' "$UV_TOOL_DIR/pycowsay/pyvenv.cfg" || fail "the options of a uv-tools line did not reach uv"
@@ -204,10 +215,15 @@ for line in 'web: already installed.' 'exa: already installed.' 'pyfiglet: alrea
   'context7: already installed.' 'library: already installed.' \
   'documents: already installed.' 'document-skills: already installed.' \
   'data: already installed.' 'method: already installed.' 'browser: already installed.' \
-  'playwright-cli config: already set.'; do
+  'playwright-cli config: already set.' 'compute: already installed.' \
+  'kaggle --with six --python 3.13: already installed.' 'modal --python 3.13: already installed.' \
+  'kaggle-cli skill: copied.' 'modal skill: copied.'; do
   grep -qF "$line" "$tmp/second.log" || { cat "$tmp/second.log"; fail "the update run does not say '$line'"; }
 done
 cmp -s "$tmp/pw.first" "$HOME/.playwright/cli.config.json" || fail "the update run rewrote the playwright-cli config"
+for skill in kaggle-cli modal; do
+  ! grep -qF 'Stale mark.' "$HOME/.claude/skills/$skill/SKILL.md" || fail "the update run did not refresh the $skill skill"
+done
 # Only the edge module lists pyfiglet, as its last line.
 [[ $(grep -cF 'pyfiglet: already installed.' "$tmp/second.log") -eq 1 ]] ||
   fail "the last line of a list without a trailing newline is ignored"
@@ -239,7 +255,12 @@ commit "$tmp/origin" "add a module whose tool does not exist"
 # says why and reports the library.
 mv "$HOME/.node_modules" "$tmp/node_modules.link"
 mkdir "$HOME/.node_modules"
+# Kaggle's repo cannot be reached: install reports its skill and keeps the copy in place.
+git -C "$HOME/.cache/almighty/kaggle-cli" remote set-url origin "$tmp/no-such-repo"
 omarchy hook post-update </dev/null >"$tmp/broken.log" 2>&1 || { cat "$tmp/broken.log"; fail "Omarchy's hook runner failed"; }
+grep -q 'Failed: .*kaggle-cli skill' "$tmp/broken.log" || { cat "$tmp/broken.log"; fail "a failed kaggle-cli skill refresh was not reported"; }
+[[ -f $HOME/.claude/skills/kaggle-cli/SKILL.md ]] || fail "a failed refresh removed the kaggle-cli skill"
+grep -qxF 'modal skill: copied.' "$tmp/broken.log" || fail "a failed kaggle-cli skill stopped the modal skill"
 grep -qF 'ms: ~/.node_modules is not a link' "$tmp/broken.log" || { cat "$tmp/broken.log"; fail "a foreign ~/.node_modules was not explained"; }
 grep -q 'Failed: .*\bms\b' "$tmp/broken.log" || fail "a library blocked by a foreign ~/.node_modules was not reported"
 [[ -z $(ls -A "$HOME/.node_modules") ]] || fail "install wrote into a foreign ~/.node_modules"

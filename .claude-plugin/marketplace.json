@@ -33,6 +33,11 @@
       "name": "browser",
       "source": "./modules/browser",
       "description": "Using websites and checking the web apps Claude builds, with playwright-cli"
+    },
+    {
+      "name": "compute",
+      "source": "./modules/compute",
+      "description": "Remote ML compute on Kaggle's free GPUs and on Modal, with their official CLIs and skills"
     }
   ]
 }

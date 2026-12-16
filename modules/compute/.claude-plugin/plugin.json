@@ -1,0 +1,4 @@
+{
+  "name": "compute",
+  "description": "Remote ML compute: Kaggle's free GPUs and Modal, with their official CLIs and skills"
+}

@@ -228,6 +228,38 @@ else
   fi
 fi
 
+step "Compute"
+# The platforms' official skills, copied into ~/.claude/skills on every run so
+# the copies follow upstream. Kaggle's lives in its CLI's repo, kept as a
+# shallow clone, and a failed refresh keeps the copy already in place. Modal's
+# CLI installs its own, into ~/.claude/skills whatever CLAUDE_CONFIG_DIR says.
+kaggle_skill() {
+  local repo=$HOME/.cache/almighty/kaggle-cli dst=$HOME/.claude/skills/kaggle-cli
+  if [[ -d $repo/.git ]]; then
+    GIT_TERMINAL_PROMPT=0 git -C "$repo" fetch -q --depth 1 origin HEAD && git -C "$repo" checkout -qf FETCH_HEAD || return
+  else
+    rm -rf -- "${repo:?}" && mkdir -p -- "${repo%/*}" &&
+      GIT_TERMINAL_PROMPT=0 git clone -q --depth 1 https://github.com/Kaggle/kaggle-cli "$repo" || return
+  fi
+  [[ -f $repo/skills/SKILL.md ]] || return
+  rm -rf -- "${dst:?}.new" && mkdir -p -- "${dst%/*}" && cp -R -- "$repo/skills" "$dst.new" &&
+    rm -rf -- "${dst:?}" && mv -- "$dst.new" "$dst"
+}
+if [[ ! -d $ALMIGHTY_PATH/modules/compute ]]; then
+  echo "No compute module: skipped."
+else
+  if kaggle_skill </dev/null; then
+    echo "kaggle-cli skill: copied."
+  else
+    failed+=("kaggle-cli skill")
+  fi
+  if "$(uv tool dir --bin)/modal" skills install --claude --global --yes </dev/null >/dev/null; then
+    echo "modal skill: copied."
+  else
+    failed+=("modal skill")
+  fi
+fi
+
 step "BMad Method"
 # The method module's skills, from BMAD's own installer, into ~/.claude/skills for every project. Its installer
 # always writes to <directory>/.claude, whatever CLAUDE_CONFIG_DIR says, and leaves ~/skills-lock.json.

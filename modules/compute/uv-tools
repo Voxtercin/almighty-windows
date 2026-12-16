@@ -1,0 +1,4 @@
+# The platforms' official CLIs, pinned to Python 3.13, which both support.
+# kaggle imports six without declaring it.
+kaggle --with six --python 3.13
+modal --python 3.13
