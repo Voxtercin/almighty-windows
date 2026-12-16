@@ -1,0 +1,12 @@
+{
+ "kaggle-cli": {
+  "repo": "https://github.com/Kaggle/kaggle-cli",
+  "commit": "b1c259cf950700943f3b2f9c399e8092bdb7761d",
+  "sha256": "c02eeb264b38eb73230db8abf7ac41aa686705fada56303f0cc9589783db637b"
+ },
+ "modal": {
+  "source": "modal skills install",
+  "cli": "modal client version: 1.7.0",
+  "sha256": "40a3f5ecebe9a8424ab615e772dd87c690d6c2bd85beb1c2e63b34f76f336908"
+ }
+}

@@ -1,0 +1,4 @@
+# The platforms' official CLIs, on the Python the eval ran them on. kaggle
+# imports six without declaring it.
+kaggle --with six --python 3.13
+modal --python 3.13

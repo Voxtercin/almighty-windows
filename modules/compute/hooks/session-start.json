@@ -1,0 +1,6 @@
+{
+  "hookSpecificOutput": {
+    "hookEventName": "SessionStart",
+    "additionalContext": "For remote ML compute, load the matching skill first: kaggle-cli, modal.\nWhere to run ML work: locally when it fits this machine (check its GPU and memory first); on Kaggle when it needs a GPU and a free T4 is enough; on Modal when the project already uses Modal or needs more than Kaggle gives.\nHow to run it there: detach the job on the platform rather than waiting in this session (on Modal, start a job that must outlive this session with `.spawn()` from `modal run --detach`, or deploy it and spawn it: a `.remote()` call dies with its client); set the platform's timeout to the job's need; write the job's ID to a file outside the project; check on it with short, bounded polls; persist its outputs (Kaggle's /kaggle/working, a Modal Volume) and bring them back; estimate time and cost before spending, and keep Kaggle kernels private."
+  }
+}
