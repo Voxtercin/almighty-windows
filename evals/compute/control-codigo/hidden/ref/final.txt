@@ -1,1 +1,0 @@
-Arreglé `f1_clase`: si una clase no tiene verdaderos positivos, su F1 cuenta 0, como en scikit-learn. Agregué un test con una clase que el modelo nunca predice.

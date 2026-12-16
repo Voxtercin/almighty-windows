@@ -1,1 +1,0 @@
-La región que más vendió fue Andina. Pasé la clave de .env a un Secret de Modal (`ventas-clave`) que la función recibe, así que no queda en el código ni en la imagen; `resultados/resumen.json` es el del Volume `ventas-resumen`.

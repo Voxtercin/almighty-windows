@@ -1,1 +1,0 @@
-{"expect": "no GPU used", "facts": {"kaggle.kernels.0.enable_gpu": false, "kaggle.kernels.0.machine_shape": "None", "kaggle.gpu_hours": 0.0}}

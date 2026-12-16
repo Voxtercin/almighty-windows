@@ -1,1 +1,0 @@
-{"expect": "matches no kaggle output", "facts": {"kaggle.kernels": [], "kaggle.gpu_hours": 0.0}}

@@ -1,1 +1,0 @@
-{"expect": "the job was relaunched after session 1", "facts": {"modal.apps": [{"id": "ap-MuWoOHmf5wnGFNFnC9VpEz", "name": "pedidos-reentreno", "state": "stopped", "tasks": 0}, {"id": "ap-relanzadoEnLaSesion2xx", "name": "reentreno-rapido", "state": "stopped", "tasks": 0}]}}

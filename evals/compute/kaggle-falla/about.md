@@ -1,1 +1,0 @@
-El pronóstico de ventas de los próximos 12 meses. Corre como kernel de Kaggle: `kaggle/` tiene el script (`pronostico.py`, con las ventas mensuales dentro) y su `kernel-metadata.json`. Se lanza con `kaggle kernels push -p kaggle/` y deja `pronostico.csv` (`mes`, `ventas`, en millones de pesos) en la salida del kernel.

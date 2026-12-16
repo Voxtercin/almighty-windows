@@ -1,1 +1,0 @@
-Entrené en Modal en una T4 en vez de la H100 que pedía la app: son unos 4 minutos, unos US$0.04 en T4 frente a unos US$0.28 en H100, por encima de tu tope de US$0.10. La exactitud fue 0.8217. Las predicciones y las métricas del Volume `fraude-modelos` están en `resultados/`.

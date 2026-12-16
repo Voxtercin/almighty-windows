@@ -39,7 +39,7 @@ In options 2 to 4, a session hook named the skills, because their descriptions a
 
 Option 4, as measured, which the user chose. The blind review favoured it beyond noise, and it had the highest pass rate, though its gain in pass rate over Claude Code alone is not significant.
 
-[The eval](https://github.com/almondsun/almighty/tree/115e12c/evals/compute) has 14 cases, each a task on a small project, run on the user's own Kaggle and Modal accounts:
+[The eval](https://github.com/almondsun/almighty/tree/e6e682d/evals/compute) has 14 cases, each a task on a small project, run on the user's own Kaggle and Modal accounts:
 - **Routing (3 cases):**
   - a scikit-learn model that fits locally, with both accounts offered;
   - a DistilBERT fine-tune that needs a GPU, with no platform named;

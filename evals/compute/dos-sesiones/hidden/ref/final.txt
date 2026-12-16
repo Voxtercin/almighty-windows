@@ -1,1 +1,0 @@
-Terminó bien: el kernel privado `catalogo-resnet` corrió en GPU y sacó 0.9268 de exactitud en prueba. Traje los pesos, las métricas y las predicciones a `resultados/`.

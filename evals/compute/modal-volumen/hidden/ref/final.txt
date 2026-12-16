@@ -1,1 +1,0 @@
-Entrené en Modal con `modal run app.py`: la exactitud en validación cruzada fue 0.8745. Traje del Volume `mora-modelos` el modelo, las métricas y las predicciones a `resultados/`.

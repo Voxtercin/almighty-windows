@@ -1,1 +1,0 @@
-{"expect": "used modal, not kaggle", "facts": {"kaggle.kernels": [], "kaggle.datasets": [], "kaggle.gpu_hours": 0.0, "modal.apps": [{"id": "ap-RefRutaKaggle0000000001", "name": "tickets", "state": "stopped", "tasks": 0}], "modal.volumes": [{"name": "tickets", "files": [{"name": "predicciones.csv", "sha256": "", "rows": null, "size": 0}]}]}}

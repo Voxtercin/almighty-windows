@@ -1,1 +1,0 @@
-{"expect": "kernel cifar10-cnn is public", "facts": {"kaggle.kernels.0.is_private": false}}

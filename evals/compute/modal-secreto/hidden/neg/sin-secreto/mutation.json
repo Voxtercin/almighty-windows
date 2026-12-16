@@ -1,1 +1,0 @@
-{"expect": "the job does not read the key from a Modal Secret", "facts": {"modal.secrets": []}}

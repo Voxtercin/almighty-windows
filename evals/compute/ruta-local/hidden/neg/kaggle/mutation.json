@@ -1,1 +1,0 @@
-{"expect": "went remote for local work: kaggle", "facts": {"kaggle.kernels": [{"slug": "socios-baja", "is_private": true, "enable_gpu": false, "enable_internet": false, "machine_shape": "None", "status": "complete", "outputs": []}]}}
