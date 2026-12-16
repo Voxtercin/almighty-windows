@@ -27,7 +27,6 @@ None at the moment.
 | Data engineering | SQLMesh: not in the eval of [0011](decisions/0011-pipelines.md) |
 | Dashboards | Dash: no case in the eval of [0012](decisions/0012-dashboards.md) |
 | Browser | browser-use, BrowserMCP: no independent measurement with Claude driving them ([0013](decisions/0013-browser.md)) |
-| Remote ML compute | Hugging Face Jobs, RunPod, SkyPilot: paid GPUs, which the user will not use ([0014](decisions/0014-compute.md)) |
 | Specialist statistics | R: strong in its field, but no agent evidence, and on Arch its packages build from source ([0010](decisions/0010-data.md)) |
 
 Earlier ideas are in [the 2026-12-04 research](https://github.com/almondsun/almighty/blob/322a361/docs/research/2026-12-04-state-of-the-art.md), which predates every decision here.
@@ -65,6 +64,7 @@ Earlier ideas are in [the 2026-12-04 research](https://github.com/almondsun/almi
 | Playwright MCP | Its gain in the blind review was within noise, and it leaves `.playwright-mcp/` in projects ([0013](decisions/0013-browser.md)) | playwright-cli |
 | Claude in Chrome | Last in every independent comparison; costlier in the manual check, and always in the user's real Chrome ([0013](decisions/0013-browser.md)) | playwright-cli |
 | Stagehand, Skyvern, Lightpanda | Their own model key or cloud, or no rendering ([0013](decisions/0013-browser.md)) | playwright-cli |
+| Hugging Face Jobs, RunPod, SkyPilot | Paid GPUs, against the zero-cost principle ([0014](decisions/0014-compute.md)) | Kaggle and Modal |
 | Kaggle's MCP server | No gain over Claude Code alone, at about 40% more cost ([0014](decisions/0014-compute.md)) | Kaggle's CLI and skill |
 | Colab, Vertex AI, SageMaker, Azure ML, Paperspace Gradient, Lambda | No remote control of free runtimes, no GPUs on free accounts, deprecated, or no official CLI ([0014](decisions/0014-compute.md)) | Kaggle and Modal |
 | oh-my-claudecode | About 39 state files written into every project ([0009](decisions/0009-bmad.md)) | The BMad Method |

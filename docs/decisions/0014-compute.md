@@ -18,9 +18,8 @@ Two platforms meet [the principles](../../README.md#principles):
 - **[Kaggle](https://www.kaggle.com):** free, with a weekly GPU quota on T4s that Kaggle enforces. Official CLI, skill and MCP server.
 - **[Modal](https://modal.com):** monthly free credits, and a workspace budget that Modal enforces. Official CLI and skill. It stays free only with that budget set at or below the free credits: without one, Modal bills past them.
 
-Not installed, and to Assess on [the Radar](../radar.md): **Hugging Face Jobs, RunPod and SkyPilot.** They are prepaid, or run over other paid clouds: paid GPUs, which the user will not use.
-
 Rejected without an eval:
+- **Hugging Face Jobs, RunPod and SkyPilot:** prepaid, or run over other paid clouds. Paid GPUs are against the zero-cost principle.
 - **Colab:** its free runtimes forbid remote control.
 - **Vertex AI, SageMaker and Azure ML:** no GPUs on free accounts.
 - **Paperspace Gradient:** deprecated. **Lambda:** no official CLI.
@@ -114,7 +113,6 @@ Option 4, as measured, which the user chose. The blind review favoured it beyond
 - **Rejected:**
   - **Kaggle's MCP server:** no gain over Claude Code alone, at about 40% more cost on the same cases.
   - **The skills without the note:** tied with Claude Code alone.
-- **Not installed:** Hugging Face Jobs, RunPod and SkyPilot, to Assess on [the Radar](../radar.md).
 - **Removing it:** `uv tool uninstall kaggle modal`, then delete `~/.claude/skills/kaggle-cli`, `~/.claude/skills/modal` and `~/.cache/almighty/kaggle-cli`.
 
 ## Confirmation
