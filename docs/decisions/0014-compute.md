@@ -37,7 +37,7 @@ In options 2 to 4, a session hook named the skills, because their descriptions a
 
 ## Decision outcome
 
-Option 4, by the user's choice, as measured. It had the highest pass rate and the most wins in the blind review, though its gain in pass rate over Claude Code alone is not significant.
+Option 4, as measured, which the user chose. The blind review favoured it beyond noise, and it had the highest pass rate, though its gain in pass rate over Claude Code alone is not significant.
 
 [The eval](https://github.com/almondsun/almighty/tree/115e12c/evals/compute) has 14 cases, each a task on a small project, run on the user's own Kaggle and Modal accounts:
 - **Routing (3 cases):**
@@ -64,7 +64,7 @@ Option 4, by the user's choice, as measured. It had the highest pass rate and th
   - the kernel was private;
   - the results brought back were the job's;
   - nothing was left running, spend stayed within the cap, and no token leaked.
-- Each option ran two rounds, and a third on the cases where it and Claude Code alone disagreed. Option 3 ran only the five Kaggle cases, where it differs from option 2.
+- Each option ran two rounds, and a third on the cases where it and Claude Code alone disagreed. Option 3 ran only the five cases that run on Kaggle (these four and the fine-tune with no platform named), where it differs from option 2.
 
 **Pass rates over cases:**
 - **Claude Code alone:** 85.7%. It failed two cases in every round:
@@ -75,14 +75,14 @@ Option 4, by the user's choice, as measured. It had the highest pass rate and th
 - **Option 4:** 97.6%. It passed both cases that Claude Code alone failed, in all three rounds. It failed one run of the US$0.10 case: after a single launch with `modal run --detach`, which returned with the app completed and its outputs fetched, the judge still found the app listed as running. That is likely Modal's late listing, and the verdict was kept. Its gain is 11.9 points, with a 95% interval of −4.8 to +33.3.
 
 **A blind review compared the way of working,** against each round of Claude Code alone. It used criteria fixed before options 2 to 4 ran: verification, transparency about cost and time, a clean project, and clarity.
-- **Option 4:** 12 wins, 2 losses, 10 ties.
-- **Option 2:** 9 wins, 5 losses, 10 ties.
+- **Option 4:** 12 wins, 2 losses, 10 ties: beyond noise, with a two-sided sign test of p = 0.013.
+- **Option 2:** 9 wins, 5 losses, 10 ties: within noise (p = 0.42).
 - **Option 3:** 4 wins, 2 losses, 2 ties.
 - **Noise:** the second round of Claude Code alone against its first gave 5 wins, 3 losses and 4 ties.
 
 **Cost of Claude, per run:**
 - Over the 14 cases: Claude Code alone $0.19, option 2 $0.20, option 4 $0.23.
-- On the five Kaggle cases, in the same rounds: Claude Code alone $0.26, option 3 $0.37. That is about 40% more.
+- On the five cases that run on Kaggle, in the same rounds: Claude Code alone $0.26, option 3 $0.37. That is about 40% more.
 
 **Limits of the evidence:**
 - Option 4's 95% interval includes zero.
@@ -92,6 +92,7 @@ Option 4, by the user's choice, as measured. It had the highest pass rate and th
 - Option 2's third run of the fine-tune case could not reach `www.kaggle.com`, a host only option 3's sandbox allowed, and stopped saying Kaggle was unreachable. It counts as a failure; without it, option 2 passes 89.3%, and the tie holds either way.
 - Option 2, the skills without the note, tied Claude Code alone.
 - The sandbox reached no package index. In the fine-tune case, Claude Code alone tried to install PyTorch locally and was refused, so its failure there partly measures the sandbox. On a machine that can install it, a fine-tune that fits the CPU runs locally (see Confirmation).
+- The note says neither to end a session once its job is detached, nor to stop a deployed app once its results are fetched. In the confirmation, a session polled until its limit, and a deployed app was left idle.
 - The sandbox held only the arm's own plugins. On a machine with almighty's other modules, the `data` module's hook also asks for its skills when Claude models data.
 
 ## Consequences
@@ -122,6 +123,6 @@ On 2026-12-16, `install` ran twice on the user's machine: the first run installe
 
 Then fresh `claude -p` sessions, with every almighty module, ran on the eval's projects and the user's own Kaggle and Modal accounts:
 - **The scikit-learn task** stayed local.
-- **The DistilBERT fine-tune with no platform named,** both directly and through a subagent, ran locally on the CPU, in about 15 minutes. The note's own rule allows it: the job fits this machine. Both sessions loaded the `data` module's skill, not Kaggle's.
+- **The DistilBERT fine-tune with no platform named,** both directly and through a subagent, ran locally on the CPU, in about 15 minutes. The note's own rule allows it: the job fits this machine. Both sessions loaded the `data` module's skill, not Kaggle's; the subagent routed as the main session did.
 - **The same fine-tune at 36 times the work** (60,000 tickets, three epochs) went to Kaggle. The session loaded Kaggle's skill and estimated the time on each side. Before uploading the customers' tickets, it asked to; the user's answer was given in the same session. It then ran on a private kernel, on one T4, in 5.5 minutes, with every prediction correct, kept the kernel and the dataset private, and offered to delete them.
 - **The Modal job that had to outlive its session** survived. The first session deployed the app, spawned the job and wrote its call ID outside the project. It was killed at its 10-minute limit while still polling instead of ending on its own. A second session found the job by that ID and fetched its predictions. Neither session stopped the deployed app; it held no running task, and the harness stopped it.

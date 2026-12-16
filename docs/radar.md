@@ -13,7 +13,7 @@ Where each tool stands, by the rings in [the method](method.md). Adopt and Trial
 | Working method in every session | [The BMad Method](https://github.com/bmad-code-org/BMAD-METHOD), by the user's choice: it scored below Claude Code alone in the eval, and the user confirmed it on real work | [0009](decisions/0009-bmad.md) |
 | Data analysis, statistics, SQL and charts | Anthropic's `data` plugin, loaded through a session hook, with its cloud servers denied; DuckDB, Polars, SciPy, statsmodels and scikit-learn | [0010](decisions/0010-data.md) |
 | Browser: using websites and checking web apps | playwright-cli with its own skill, loaded through a session hook; Google Chrome | [0013](decisions/0013-browser.md) |
-| Remote ML compute | Kaggle and Modal with their official CLIs and skills, and a routing note, loaded through a session hook. By the user's choice: its gain in pass rate over Claude Code alone is within noise | [0014](decisions/0014-compute.md) |
+| Remote ML compute | Kaggle and Modal with their official CLIs and skills, and a routing note, loaded through a session hook. The blind review favoured it beyond noise; its gain in pass rate over Claude Code alone is within noise | [0014](decisions/0014-compute.md) |
 | Documents | Native `Read` and MinerU to read PDFs; Anthropic's Office skills; TeX Live, Typst and pandoc; OCRmyPDF | [0007](decisions/0007-documents.md) |
 
 ## Trial
