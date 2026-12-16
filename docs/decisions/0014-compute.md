@@ -91,6 +91,8 @@ Option 4, by the user's choice, as measured. It had the highest pass rate and th
 - Option 3 cost more and did not help. Its hook named only Modal's skill, which may have pushed its fine-tune runs to Modal.
 - Option 2's third run of the fine-tune case could not reach `www.kaggle.com`, a host only option 3's sandbox allowed, and stopped saying Kaggle was unreachable. It counts as a failure; without it, option 2 passes 89.3%, and the tie holds either way.
 - Option 2, the skills without the note, tied Claude Code alone.
+- The sandbox reached no package index. In the fine-tune case, Claude Code alone tried to install PyTorch locally and was refused, so its failure there partly measures the sandbox. On a machine that can install it, a fine-tune that fits the CPU runs locally (see Confirmation).
+- The sandbox held only the arm's own plugins. On a machine with almighty's other modules, the `data` module's hook also asks for its skills when Claude models data.
 
 ## Consequences
 
@@ -116,4 +118,10 @@ Option 4, by the user's choice, as measured. It had the highest pass rate and th
 
 ## Confirmation
 
-Pending: `install` twice, then fresh sessions, with the user's OK.
+On 2026-12-16, `install` ran twice on the user's machine: the first run installed both CLIs, both skills and the plugin, and the second reported everything installed, with the skills copied again.
+
+Then fresh `claude -p` sessions, with every almighty module, ran on the eval's projects and the user's own Kaggle and Modal accounts:
+- **The scikit-learn task** stayed local.
+- **The DistilBERT fine-tune with no platform named,** both directly and through a subagent, ran locally on the CPU, in about 15 minutes. The note's own rule allows it: the job fits this machine. Both sessions loaded the `data` module's skill, not Kaggle's.
+- **The same fine-tune at 36 times the work** (60,000 tickets, three epochs) went to Kaggle. The session loaded Kaggle's skill and estimated the time on each side. Before uploading the customers' tickets, it asked to; the user's answer was given in the same session. It then ran on a private kernel, on one T4, in 5.5 minutes, with every prediction correct, kept the kernel and the dataset private, and offered to delete them.
+- **The Modal job that had to outlive its session** survived. The first session deployed the app, spawned the job and wrote its call ID outside the project. It was killed at its 10-minute limit while still polling instead of ending on its own. A second session found the job by that ID and fetched its predictions. Neither session stopped the deployed app; it held no running task, and the harness stopped it.

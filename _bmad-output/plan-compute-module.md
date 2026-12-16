@@ -93,7 +93,7 @@ Plus the MADR, the Radar, the README, the marketplace entry and `test-install`. 
 - [x] `tests/test-install` -- assert M1 and M2 in the temporary home.
 - [x] `docs/decisions/0014-compute.md`, `docs/radar.md`, `README.md`, `.claude-plugin/marketplace.json`.
 - [x] `evals/compute/results/` -- the results, review key and verdicts, and skill versions, with paths scrubbed to `~`, as the browser eval kept its own.
-- [ ] With the user's OK: `install` twice, then the fresh-session checks (M5), including one through a subagent. Record them in the MADR's Confirmation.
+- [x] With the user's OK: `install` twice, then the fresh-session checks (M5), including one through a subagent. Record them in the MADR's Confirmation.
 
 **Acceptance Criteria:**
 - WHEN the three tests run, each shall print `OK`.
