@@ -249,6 +249,7 @@ function Install-Plugins([string]$List) {
 
 $savedEncoding = [Console]::OutputEncoding
 $savedPythonEncoding = $env:PYTHONIOENCODING
+$savedGitPrompt = $env:GIT_TERMINAL_PROMPT
 try {
   # The tools' output, JSON included, is read as UTF-8.
   [Console]::OutputEncoding = $Utf8
@@ -279,7 +280,11 @@ try {
   }
 
   # The modules for Windows; -NoMethod leaves out method.
-  $modules = @(Read-List (Join-Path $AlmightyPath 'windows\modules') | Where-Object { -not ($NoMethod -and $_ -eq 'method') })
+  $listedModules = @(Read-List (Join-Path $AlmightyPath 'windows\modules'))
+  # Every almighty plugin not on the list is uninstalled: a missing or empty
+  # list would uninstall them all.
+  if (-not $listedModules.Count) { Stop-Install "windows/modules lists no module: nothing installed or uninstalled." }
+  $modules = @($listedModules | Where-Object { -not ($NoMethod -and $_ -eq 'method') })
 
   Write-Step 'Claude Code settings'
   New-Item -ItemType Directory -Force -Path (Split-Path -Parent $ClaudeSettings) | Out-Null
@@ -465,4 +470,5 @@ try {
   Pop-Location -ErrorAction SilentlyContinue
   [Console]::OutputEncoding = $savedEncoding
   $env:PYTHONIOENCODING = $savedPythonEncoding
+  $env:GIT_TERMINAL_PROMPT = $savedGitPrompt
 }

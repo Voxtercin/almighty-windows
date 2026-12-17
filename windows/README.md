@@ -69,6 +69,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File windows\tests\test-manifests
 powershell -NoProfile -ExecutionPolicy Bypass -File windows\tests\test-install.ps1
 ```
 
-Each prints `OK`. `test-install.ps1` installs into a temporary home and Claude configuration, with a stand-in for winget, so it changes nothing on the machine. GitHub Actions runs both on `windows-latest`, and `tests/test-shellcheck` on Ubuntu. `tests/test-manifests` and `tests/test-install` need Omarchy.
+Each prints `OK`. `test-install.ps1` installs into a temporary home and Claude configuration, with a stand-in for winget, so it installs no program on the machine. It shares uv's and npm's caches, so it may download into them, Python 3.12 among others. GitHub Actions runs both on `windows-latest`, and `tests/test-shellcheck` on Ubuntu. `tests/test-manifests` and `tests/test-install` need Omarchy.
 
 The repo checks out with LF line endings and the PowerShell scripts with CRLF, whatever `core.autocrlf` says: that is `.gitattributes`. The scripts are plain ASCII: Windows PowerShell would read other bytes in the system's code page.

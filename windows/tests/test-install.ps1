@@ -366,8 +366,12 @@ exit 0
   Invoke-Git -C $clone pull -q --ff-only
   # -Upgrade upgrades uv tools and npm tools: older versions are put in place
   # behind uv's and npm's backs.
+  # Each is checked to be in place, or the upgrade checks below could not fail.
   $null | & uv pip install -q --python "$env:UV_TOOL_DIR\pycowsay\Scripts\python.exe" pycowsay==0.0.0.1 > $null 2>&1
+  $version = @(& uv tool list) | Where-Object { $_ -match '^pycowsay ' } | ForEach-Object { ($_ -split ' ')[1] }
+  if ($version -ne 'v0.0.0.1') { Stop-Test "could not put pycowsay 0.0.0.1 in place: uv lists $version" }
   $null | & npm.cmd install -s --global ms@2.0.0 > $null 2>&1
+  if (-not (Test-Jq '.version == "2.0.0"' "$env:npm_config_prefix\node_modules\ms\package.json")) { Stop-Test 'could not put ms 2.0.0 in place' }
   $second = Join-Path $tmp 'second.log'
   if ((Invoke-Install $second @('-Upgrade', '-Bypass', '-DisableClaudeAiConnectors')) -ne 0) {
     Get-Log $second; Stop-Test 'the run with -Upgrade failed'
