@@ -72,3 +72,8 @@ Option 1, with jq for the merge.
 - the report of failed items.
 
 `windows/tests/test-manifests.ps1` checks the scripts are ASCII and parse, the filter is install's, and the lists are well formed, with every winget id in winget.
+
+On 2026-12-17, `install.ps1` ran twice on the user's machine, with the default options, in Windows PowerShell 5.1:
+- **First run:** it installed the plugins, the CLIs, the skills and the BMad Method. It added almighty's keys to `settings.json` and kept every key of the user's.
+- **No reinstalls:** Node.js, installed under another winget id, was found on the PATH. Chrome, from its own installer, was found by its exact name. No UAC prompt opened.
+- **Second run:** it reported everything installed and left `settings.json` byte for byte as it was.

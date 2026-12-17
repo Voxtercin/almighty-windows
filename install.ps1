@@ -256,6 +256,9 @@ try {
   Push-Location -LiteralPath ([IO.Path]::GetPathRoot($env:SystemRoot))
 
   Write-Step 'Requirements'
+  # A program installed after this terminal opened is on the PATH in the
+  # registry, not yet in this session.
+  Update-Path
   # What install.ps1 runs, and the winget package that provides it when missing.
   $required = [ordered]@{ claude = ''; git = 'Git.Git'; node = 'OpenJS.NodeJS.LTS'; uv = 'astral-sh.uv'; jq = 'jqlang.jq' }
   foreach ($command in $required.Keys) {
