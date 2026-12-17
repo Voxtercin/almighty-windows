@@ -1,0 +1,3 @@
+# Windows only: <winget id> [winget install options]. playwright-cli drives the
+# installed Chrome, which updates itself.
+Google.Chrome
