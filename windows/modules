@@ -1,0 +1,7 @@
+# The modules install.ps1 installs on Windows, one per line. A module enters
+# once its tools run on Windows; data and documents are not here yet.
+web
+library
+compute
+browser
+method

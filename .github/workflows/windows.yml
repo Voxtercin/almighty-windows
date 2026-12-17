@@ -1,0 +1,40 @@
+# The Windows tests on GitHub's Windows runner, and shellcheck on Linux.
+# tests/test-manifests and tests/test-install need Omarchy, so they do not run here.
+name: tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+      - uses: astral-sh/setup-uv@v6
+      - name: Install Claude Code
+        run: npm install --global @anthropic-ai/claude-code
+      - name: Check the tools the tests need
+        shell: powershell
+        run: |
+          foreach ($c in 'git', 'jq', 'winget', 'claude', 'uv', 'node') {
+            if (-not (Get-Command $c -ErrorAction SilentlyContinue)) { throw "$c is missing on the runner" }
+          }
+      - name: windows/tests/test-manifests.ps1
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File windows\tests\test-manifests.ps1
+      - name: windows/tests/test-install.ps1
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File windows\tests\test-install.ps1
+
+  shellcheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: tests/test-shellcheck
+        run: tests/test-shellcheck

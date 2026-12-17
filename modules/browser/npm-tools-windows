@@ -1,0 +1,3 @@
+# Windows only: command-line tools installed with npm install --global, one per
+# line, without a version. On Omarchy, playwright-cli comes from its packages.
+@playwright/cli
