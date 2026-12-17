@@ -79,3 +79,13 @@ On 2026-12-17, `install.ps1` ran twice on the user's machine, with the default o
 - **First run:** it installed the plugins, the CLIs, the skills and the BMad Method. It added almighty's keys to `settings.json` and kept every key of the user's.
 - **No reinstalls:** Node.js, installed under another winget id, was found on the PATH. Chrome, from its own installer, was found by its exact name. No UAC prompt opened.
 - **Second run:** it reported everything installed and left `settings.json` byte for byte as it was.
+
+The user then ran it in a terminal of their own, outside Claude Code, and it copied Modal's skill too.
+
+Then fresh `claude -p` sessions ran on the real configuration, without bypass mode. Each session was allowed only the tools its task needed; a denied call is a prompt a user would see.
+- **Session hooks:** those of `method`, `browser` and `compute` ran in Git Bash in every session, and each gave its note.
+- **Building:** a small tool with tests loaded `bmad`, then `bmad-build`, and its tests passed. A one-line script and a plain question did not load it, as the hook says.
+- **Browser:** opening a page loaded the playwright-cli skill. It drove the browser through Claude Code's PowerShell tool and closed it at the end.
+- **Compute:** a question about Kaggle's GPU quota loaded the kaggle-cli skill.
+- **Web:** a package's latest version was read with Parallel's `web_fetch` from GitHub and PyPI, without the `web` skill or Exa. A subagent read with Parallel too, though its brief did not name the tools. This matches what [0004](0004-web.md) found on Omarchy for a package's version.
+- **Library:** a Polars example came from memory, without Context7, and the answer said so. [0005](0005-library.md) found Claude rarely calls it.
