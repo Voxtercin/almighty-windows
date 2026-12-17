@@ -90,7 +90,7 @@ function Get-SessionHook([string]$Module) {
 # The environment is restored at the end, in case this ran in a shell of the user's.
 $envNames = 'HOME', 'USERPROFILE', 'CLAUDE_CONFIG_DIR', 'UV_TOOL_DIR', 'UV_TOOL_BIN_DIR', 'UV_CACHE_DIR',
   'UV_PYTHON_INSTALL_DIR', 'npm_config_prefix', 'GIT_CONFIG_GLOBAL', 'GIT_CONFIG_NOSYSTEM', 'Path',
-  'CLAUDE_CODE_PLUGIN_GIT_TIMEOUT_MS'
+  'CLAUDE_CODE_PLUGIN_GIT_TIMEOUT_MS', 'PYTHONIOENCODING', 'PYTHONUTF8'
 $savedEnv = @{}
 foreach ($name in $envNames) { $savedEnv[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }
 
@@ -151,6 +151,9 @@ try {
   # The test clones the plugins' marketplaces into an empty configuration: on a
   # slow connection that takes longer than Claude Code's two minutes.
   $env:CLAUDE_CODE_PLUGIN_GIT_TIMEOUT_MS = '1200000'
+  # As in a new terminal: Python's output in the system's code page. A shell such
+  # as Claude Code's may set UTF-8, and hide a tool that fails without it.
+  Remove-Item Env:\PYTHONIOENCODING, Env:\PYTHONUTF8 -ErrorAction SilentlyContinue
   # Some tools read config files from the working directory upwards, or write
   # caches beside it: start in the temporary directory, outside the repo and the
   # user's home.

@@ -248,9 +248,13 @@ function Install-Plugins([string]$List) {
 }
 
 $savedEncoding = [Console]::OutputEncoding
+$savedPythonEncoding = $env:PYTHONIOENCODING
 try {
   # The tools' output, JSON included, is read as UTF-8.
   [Console]::OutputEncoding = $Utf8
+  # Python tools (modal) write it in UTF-8 too: through a pipe they would use
+  # the system's code page, and fail on characters it lacks, such as a check mark.
+  $env:PYTHONIOENCODING = 'utf-8'
   # Tools that read config files from the working directory upwards: run from
   # a neutral one, whatever project the caller is in.
   Push-Location -LiteralPath ([IO.Path]::GetPathRoot($env:SystemRoot))
@@ -460,4 +464,5 @@ try {
 } finally {
   Pop-Location -ErrorAction SilentlyContinue
   [Console]::OutputEncoding = $savedEncoding
+  $env:PYTHONIOENCODING = $savedPythonEncoding
 }

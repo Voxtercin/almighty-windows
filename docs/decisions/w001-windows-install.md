@@ -56,7 +56,9 @@ Option 1, with jq for the merge.
   - On Windows, `windows/tests/test-manifests.ps1` and `windows/tests/test-install.ps1` take their place, and `tests/test-shellcheck` runs with shellcheck from winget.
   - GitHub Actions runs the Windows tests on `windows-latest`, and `tests/test-shellcheck` on Ubuntu.
 - **Execution policy.** Windows 11 runs no script by default. `windows/README.md` shows `-ExecutionPolicy Bypass` for one process, and `RemoteSigned` for the user.
-- **Encoding.** The `.ps1` files are ASCII, and a test checks it: Windows PowerShell reads a file without a byte order mark in the system's code page.
+- **Encoding.**
+  - The `.ps1` files are ASCII, and a test checks it: Windows PowerShell reads a file without a byte order mark in the system's code page.
+  - `install.ps1` reads the tools' output as UTF-8, and sets `PYTHONIOENCODING=utf-8` for the ones it runs. Through a pipe, Python writes in the system's code page (`cp1252` on the user's machine and on GitHub's runner), and `modal skills install` failed on its check mark. CI found it: Claude Code's own shell sets `PYTHONIOENCODING`, which hid it on the machine, so `test-install.ps1` now clears it.
 - **Line endings.** `.gitattributes` checks out LF everywhere and CRLF for `.ps1`. Before it, `core.autocrlf=true` gave the bash scripts CRLF, which Git Bash cannot run.
 - **Options are not remembered.** Each run applies the options it is given. A key that an earlier run merged stays until the user removes it, as with any key almighty stops listing.
 - **Leaving out `method`** keeps the BMad Method's skills, as a removed module keeps its tools ([0009](0009-bmad.md) says how to remove them).
